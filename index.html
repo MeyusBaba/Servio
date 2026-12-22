@@ -182,7 +182,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-31';
+const SURUM='2026.12.22-32';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -398,8 +398,8 @@ function satirlarHtml(kalemler,px){
 }
 let mutSecili=null;
 // İstasyonlar: her kategori bir istasyona gider; mutfak kullanıcısı kendi istasyonunun siparişlerini görür
-function istList(){ return (db.istasyonlar&&db.istasyonlar.length)?db.istasyonlar:['Mutfak','Bar']; }
-function katIst(c){ return c ? (c.ist || (c.sekme==='icecek'?'Bar':'Mutfak')) : 'Mutfak'; }
+function istList(){ return db.istasyonlar||[]; }
+function katIst(c){ return (c&&c.ist) ? c.ist : 'Genel'; }
 function istasyonDegeri(kod){ const u=db.urunler.find(x=>x.kod===kod); return katIst(u&&db.kategoriler.find(c=>c.id===u.kat)); }
 function mutIst(){ return (U&&U.rol==='mutfak'&&U.ist&&U.ist!=='Hepsi')?U.ist:null; }
 function mutAcik(){ const ist=mutIst(); return (db.siparisler||[]).filter(s=>!s.hazir && (!ist || (s.ist||'Mutfak')===ist)); }
@@ -841,7 +841,7 @@ function adminKul(){
     mutfak.forEach(u=>{ h+=satirKul(u); });
   }
   // Bölüm ekleme en altta, kullanıcı listesinin altında
-  h+=`<div class="satirli" style="margin-top:18px"><button data-a="kat-bolum">+ Bölüm ekle</button></div><p class="kucuk">Bölümler: ${istList().map(s=>esc(s)).join(' · ')}</p>`;
+  h+=`<div class="satirli" style="margin-top:18px"><button data-a="kat-bolum">+ Bölüm ekle</button></div>${istList().length?`<div class="satirli">${istList().map(s=>`<button data-a="kat-bolum-sil" data-v="${esc(s)}" title="Bölümü sil">${esc(s)} ✕</button>`).join('')}</div>`:'<p class="kucuk">Henüz bölüm yok. Yukarıdan ekle.</p>'}`;
   return h;
 }
 function adminYetki(){
@@ -882,6 +882,13 @@ function adminEylem(a,v,el){
         {ad:'İptal'}]); return;
     case 'kat-duz': aKat=v; ciz(); return;
     case 'kat-ist': { const [id,s]=String(v).split('|'); const c=db.kategoriler.find(x=>x.id===id); if(c){ c.ist=s; kaydet(); ciz(); } return; }
+    case 'kat-bolum-sil':
+      onay(`${v} bölümü silinsin mi?`,()=>{
+        db.istasyonlar=istList().filter(x=>x!==v);
+        db.kategoriler.forEach(c=>{ if(c.ist===v) delete c.ist; });
+        db.kullanicilar.forEach(u=>{ if(u.ist===v) u.ist='Hepsi'; });
+        kaydet(); ciz();
+      }); return;
     case 'kat-bolum':
       modal('Yeni bölüm',inp('ad','Bölüm adı (ör. Fırın)'),[
         {ad:'Ekle',cls:'ok',f:r=>{ const ad=r.querySelector('#ad').value.trim(); if(!ad){ alert('Ad gir'); return false; }
@@ -920,7 +927,9 @@ function adminEylem(a,v,el){
 function kulForm(u){
   const yeni=!u;
   const istSecim=['Hepsi',...istList()].map(s=>`<option value="${esc(s)}" ${((u&&u.ist)||'Hepsi')===s?'selected':''}>${esc(s)}</option>`).join('');
-  const rol=`<label>Rol<select id="rol"><option value="garson" ${u&&u.rol==='garson'?'selected':''}>Garson</option><option value="şef" ${u&&u.rol==='şef'?'selected':''}>Şef</option><option value="mutfak" ${u&&u.rol==='mutfak'?'selected':''}>Mutfak (yazıcı ekranı)</option></select></label><label>Mutfak istasyonu (sadece mutfak rolü)<select id="ist">${istSecim}</select></label>`;
+  // Yeni kullanıcıda rol: sadece garson ve şef. Eski mutfak kullanıcısı düzenlenirken mutfak seçeneği görünür kalır.
+  const eskiMutfak=!!(u&&u.rol==='mutfak');
+  const rol=`<label>Rol<select id="rol"><option value="garson" ${u&&u.rol==='garson'?'selected':''}>Garson</option><option value="şef" ${u&&u.rol==='şef'?'selected':''}>Şef</option>${eskiMutfak?'<option value="mutfak" selected>Mutfak (eski)</option>':''}</select></label>${eskiMutfak?`<label>Mutfak istasyonu<select id="ist">${istSecim}</select></label>`:''}`;
   const dugmeler=[{ad:'Kaydet',cls:'ok',f:r=>{
       const no=r.querySelector('#no').value.trim(), ad=r.querySelector('#ad').value.trim(), pin=r.querySelector('#pin').value.trim(), rl=r.querySelector('#rol').value;
       if(!no||!ad){ alert('No ve ad gir'); return false; }
