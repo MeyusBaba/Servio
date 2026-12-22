@@ -186,7 +186,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-42';
+const SURUM='2026.12.22-43';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -429,8 +429,9 @@ function bolumNrm(x){ return String(x||'').toLocaleLowerCase('tr').replace(/ı/g
 function mutAcik(){ const liste=(Array.isArray(mutFiltre)&&mutFiltre.length)?mutFiltre:(mutIst()?[mutIst()]:null); return (db.siparisler||[]).filter(s=>!s.hazir && (!liste || liste.some(b=>bolumNrm(b)===bolumNrm(s.ist||'Mutfak')))); }
 function mutfakHtml(){
   const L=mutAcik();
-  if(mutSayac>=0 && L.length>mutSayac) bip(true);
-  mutSayac=L.length;
+  const sig=L.reduce((t,x)=>t+x.kalemler.reduce((a,k)=>a+k.adet,0),0);
+  if(mutSayac>=0 && sig>mutSayac) bip(true);
+  mutSayac=sig;
   const cagriTusu='<button class="cagri" data-a="cagri-ac">🔔 Garsonu çağır</button>';
   if(mutSecili){
     const s=(db.siparisler||[]).find(x=>x.id===mutSecili);
@@ -645,7 +646,14 @@ function siparisGonder(){
   const gruplar={};
   yeniKal.forEach(k=>{ k.istler.forEach(ist=>{ (gruplar[ist]=gruplar[ist]||[]).push({ad:k.ad,adet:k.adet,not:k.not,grup:k.grup}); }); });
   db.siparisler=db.siparisler||[];
-  Object.entries(gruplar).forEach(([ist,kl])=>{ db.siparisler.push({id:newLid(),zaman:Date.now(),masa:acik,kisi:U.ad||U.no,garson:U.no,kalemler:kl,hazir:false,ist}); });
+  // Aynı masanın hazır olmayan siparişi aynı bölüme varsa üstüne eklenir; aynı ürün aynı nottaysa adet toplanır, notu farklıysa ayrı satır olur
+  Object.entries(gruplar).forEach(([ist,kl])=>{
+    const acikSip=(db.siparisler||[]).find(x=>!x.hazir && x.masa===acik && x.ist===ist);
+    if(acikSip){
+      kl.forEach(k=>{ const y=acikSip.kalemler.find(z=>z.ad===k.ad && (z.not||'')===(k.not||'') && (z.grup||'')===(k.grup||'')); if(y) y.adet+=k.adet; else acikSip.kalemler.push(k); });
+      acikSip.zaman=Date.now();
+    } else db.siparisler.push({id:newLid(),zaman:Date.now(),masa:acik,kisi:U.ad||U.no,garson:U.no,kalemler:kl,hazir:false,ist});
+  });
   if(db.siparisler.length>300) db.siparisler=db.siparisler.slice(-300);
   m.kalemler.forEach(k=>{ k.gon=k.adet; k.ek=false; });
   kaydet();
