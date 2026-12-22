@@ -127,7 +127,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-18';
+const SURUM='2026.12.22-19';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -147,7 +147,7 @@ function dbYukle(demo){
   Object.values(d.masalar).forEach(m=>m.kalemler.forEach(k=>{ if(!k.lid) k.lid=k.kod; }));
   db=d;
 }
-function cikis(){ if(DEMO){ try{ localStorage.removeItem(KEY_DEMO); }catch(e){} } U=null; acik=null; ekranAcikAyarla(false); dbYukle(false); ciz(); }
+function cikis(){ if(DEMO){ try{ localStorage.removeItem(KEY_DEMO); }catch(e){} } U=null; ekranGiris=false; acik=null; ekranAcikAyarla(false); dbYukle(false); ciz(); }
 function kayitYerel(){ try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(e){ alert('Kayıt yapılamadı: '+e.message); } }
 function kaydet(){
   kayitYerel();
@@ -302,12 +302,13 @@ function modal(baslik,govde,dugmeler,liste){
 // Ekran çizimi
 let mnuSayfa=false;
 let araSayfa=false;
+let ekranGiris=false; // oturum açık kalır; bu bayrak giriş ekranını gösterir
 function ciz(){
   let body='', alt='';
   if(!acik){ sekme='ana'; araSayfa=false; }
   hazirBildir();
   cagriBildir();
-  if(!U) body=girisHtml();
+  if(!U||ekranGiris) body=girisHtml();
   else if(U.admin) body=adminHtml();
   else if(U.rol==='mutfak') body=mutfakHtml();
   else if(araSayfa&&acik) body=araSayfaHtml();
@@ -315,9 +316,9 @@ function ciz(){
   else if(sekme!=='ana') body=katHtml();
   else if(acik){ const p=masaHtml().split('<!--ALT-->'); body=p[0]; alt=(p[1]||'')+aramaHtml(); }
   else body=masalarHtml();
-  let h=`<header>${U?'<button class="geri" data-a="geri">↩</button>':'<span style="min-width:44px"></span>'}<div class="baslik">${esc(db.ayar.restoran.toUpperCase())}<small>${esc(db.ayar.alt)}</small></div>${U?'<button class="menu" data-a="menu">⋮</button>':`<button class="guncelle" data-a="guncelle" title="Güncelle">⟳${(yeniSurum&&yeniSurum!==SURUM)?'<span class="nokta"></span>':''}</button>`}</header><main>${body}</main>`;
+  let h=`<header>${U&&!ekranGiris?'<button class="geri" data-a="geri">↩</button>':'<span style="min-width:44px"></span>'}<div class="baslik">${esc(db.ayar.restoran.toUpperCase())}<small>${esc(db.ayar.alt)}</small></div>${U&&!ekranGiris?'<button class="menu" data-a="menu">⋮</button>':`<button class="guncelle" data-a="guncelle" title="Güncelle">⟳${(yeniSurum&&yeniSurum!==SURUM)?'<span class="nokta"></span>':''}</button>`}</header><main>${body}</main>`;
   if(alt) h+=`<div class="altarama">${alt}</div>`;
-  if(U&&(U.admin||(acik&&!mnuSayfa&&!araSayfa))) h+= U.admin ? altSekme(ADMIN_SEKMELER,aSekme,'asekme') : altSekme(SEKMELER,sekme,'sekme');
+  if(U&&!ekranGiris&&(U.admin||(acik&&!mnuSayfa&&!araSayfa))) h+= U.admin ? altSekme(ADMIN_SEKMELER,aSekme,'asekme') : altSekme(SEKMELER,sekme,'sekme');
   $('#app').innerHTML=h;
 }
 // Sıralama grubu: ana yemekler (0), içecekler (1), tatlılar (2), diğer (3)
@@ -425,12 +426,20 @@ function altSekme(liste,aktif,a){
 }
 
 function girisHtml(){
+  // Oturum açıkken: "Masalara dön" ve altta "Bağlantıyı kes"; kapalıyken: giriş düğmeleri
+  const ilk = U
+    ? `<button class="masa" data-a="giris" data-v="don"><b>Masalara dön</b><small>${esc(U.ad||U.no||'')}</small></button>`
+    : (sonGiris()
+      ? `<button class="masa" data-a="giris" data-v="son"><b>Giriş yap</b><small>${esc(sonGiris().no)} numaralı kullanıcı</small></button><button class="masa" data-a="giris" data-v="giris"><b>Başka kullanıcı</b><small>Kullanıcı ve şifre</small></button>`
+      : `<button class="masa" data-a="giris" data-v="giris"><b>Giriş</b><small>Kullanıcı ve şifre</small></button>`);
+  const demo = U ? '' : `<button class="masa" data-a="giris" data-v="demo"><b>Demo</b><small>Hazır kullanıcı</small></button>`;
+  const kes = U ? `<button class="dugme tehlike" data-a="giris" data-v="kes" style="margin-top:14px;width:100%">Bağlantıyı kes</button>` : '';
   return `<div class="izgara" style="grid-template-columns:1fr 1fr;margin-top:20px">
-  ${sonGiris()?`<button class="masa" data-a="giris" data-v="son"><b>Giriş yap</b><small>${esc(sonGiris().no)} numaralı kullanıcı</small></button><button class="masa" data-a="giris" data-v="giris"><b>Başka kullanıcı</b><small>Kullanıcı ve şifre</small></button>`:`<button class="masa" data-a="giris" data-v="giris"><b>Giriş</b><small>Kullanıcı ve şifre</small></button>`}
-  <button class="masa" data-a="giris" data-v="demo"><b>Demo</b><small>Hazır kullanıcı</small></button>
+  ${ilk}
+  ${demo}
   <button class="masa" data-a="giris" data-v="yonetici"><b>Yönetici</b><small>Ayar paneli</small></button>
   <button class="masa" data-a="giris" data-v="yazici"><b>Yazıcı</b><small>Wi-Fi yazıcı IP</small></button>
-  </div><p class="kucuk" style="text-align:center;margin:24px 0 8px">Sürüm ${SURUM}</p>`;
+  </div>${kes}<p class="kucuk" style="text-align:center;margin:24px 0 8px">Sürüm ${SURUM}</p>`;
 }
 
 // Uyarıları tarayıcının kendi penceresi yerine uygulamanın kendi penceresinde göster
@@ -663,12 +672,15 @@ function geri(){
   if(U.admin){ cikis(); return; }
   if(acik){ masadanCik(); return; }
   if(sekme!=='ana'){ sekme='ana'; kat=null; ciz(); return; }
-  cikis();
+  // Geri: oturum açık kalır, giriş ekranı gösterilir (Masalara dön / Bağlantıyı kes)
+  ekranGiris=true; ciz();
 }
 function ekranAcikAyarla(a){ try{ if(window.ServioAndroid) ServioAndroid.ekranAcik(!!a); }catch(e){} }
-function oturumAc(u){ U=u; acik=null; mod=null; sel={}; sekme='ana'; kat=null; mutSayac=-1; if(u.rol==='mutfak'){ ekranAcikTut(); ekranAcikAyarla(true); } else ekranAcikAyarla(false); ciz(); }
+function oturumAc(u){ U=u; ekranGiris=false; acik=null; mod=null; sel={}; sekme='ana'; kat=null; mutSayac=-1; if(u.rol==='mutfak'){ ekranAcikTut(); ekranAcikAyarla(true); } else ekranAcikAyarla(false); ciz(); }
 
 function girisEylem(v){
+  if(v==='don'){ ekranGiris=false; ciz(); return; }
+  if(v==='kes'){ cikis(); return; }
   if(v==='son'){ const s=sonGiris(); if(s) girisDene(s.rk,s.no,s.pin,false); return; }
   if(v==='giris'){
     modal('Giriş',inp('rk','Restoran kodu','text',RKOD)+inp('no','Kullanıcı no','tel',undefined,3)+inp('pin','Şifre','password',undefined,4),[
