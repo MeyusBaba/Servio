@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Servio</title>
+<link rel="icon" href="data:image/png;base64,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">
+<style>
+:root{--sari:#FFD400;--mavi:#1E9BE9;--turuncu:#F57C00;--kirmizi:#E53935;--pembe:#F48FB1;--gri:#9E9E9E;--yesil:#2E7D32}
+*{box-sizing:border-box}
+html,body{margin:0;background:#f2f2f2;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111}
+#app{max-width:560px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#fff}
+.altarama{padding:6px 10px;background:#fff;border-top:1px solid #eee}
+header{background:var(--sari);display:flex;align-items:center;gap:6px;padding:10px 12px;position:sticky;top:0;z-index:5;border-bottom:3px solid #e0b800}
+header .geri,header .menu{background:none;border:0;font-size:22px;padding:4px 10px;cursor:pointer;min-width:44px}
+header .baslik{flex:1;text-align:center;font-weight:800;letter-spacing:3px;font-size:18px}
+header .baslik small{display:block;font-size:10px;letter-spacing:1px;font-weight:400}
+main{flex:1;min-height:0;padding:10px 10px 6px;overflow:auto}
+main input,main select,main textarea{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border:1px solid #bbb;border-radius:8px;margin:4px 0}
+.tabs{position:sticky;bottom:0;display:flex;background:#fff;border-top:3px solid var(--kirmizi);z-index:4}
+.tabs button{flex:1;padding:12px 2px;border:0;border-right:1px solid #f5c;background:#fff;cursor:pointer;font-size:12px;color:#333}
+.tabs button:last-child{border-right:0}
+.tabs button.aktif{background:#ffe3ec;font-weight:700}
+.izgara{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.arti,.masa,.dugme{border:2px solid var(--mavi);border-radius:12px;background:#fff;padding:12px 6px;font-size:16px;cursor:pointer;min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.arti{border-color:var(--yesil);color:var(--yesil);font-size:34px}
+.masa b{font-size:22px}
+.masa small{font-size:12px;color:#444}
+.masa em{font-size:11px;font-style:normal}
+.soluk{opacity:.35;cursor:not-allowed}
+.satir{display:flex;gap:6px;align-items:center;margin:6px 0}
+.adet{width:52px;min-height:48px;border:2px solid var(--turuncu);border-radius:10px;background:#fff;font-size:18px;font-weight:700;cursor:pointer}
+.ad{flex:1;min-height:48px;border:2px solid var(--mavi);border-radius:10px;background:#fff;text-align:left;padding:0 10px;font-size:16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.ad .f{color:var(--kirmizi);font-weight:700;font-size:14px;white-space:nowrap}
+.ad.kilit{background:#9E9E9E;border-color:#9E9E9E;color:#fff}
+.ad.kilit .f{color:#fff}
+.ad.ekli{background:var(--mavi);border-color:var(--mavi);color:#fff}
+.ad.ekli .f{color:#fff}
+.kalem{width:44px;min-height:48px;border:2px solid var(--gri);border-radius:10px;background:#fff;color:var(--pembe);font-size:18px;cursor:pointer}
+.ozet{display:flex;gap:6px;margin:8px 0}
+.ozet div{flex:1;border:2px solid var(--sari);border-radius:8px;padding:8px;text-align:center;font-weight:700;background:#fffbe0;font-size:14px}
+.satirli{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
+.satirli button{flex:1;min-height:46px;border-radius:10px;border:2px solid var(--turuncu);background:#fff;font-weight:700;cursor:pointer;padding:6px}
+.arama{display:flex;gap:6px;margin:6px 0}
+.arama input{flex:1;min-height:44px;font-size:18px;border:2px solid var(--mavi);border-radius:10px;padding:0 10px}
+.arama button{min-width:48px;min-height:44px;border:2px solid #7a0010;border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.kutu{background:#fff;border-radius:14px;width:100%;max-width:420px;max-height:90vh;overflow:auto;padding:16px;overflow-wrap:anywhere}
+.kutu textarea{display:block;width:100%;max-width:100%;resize:vertical}
+.kutu h3{margin:0 0 10px}
+.kutu label{display:block;margin:8px 0;font-size:14px}
+.kutu input,.kutu select,.kutu textarea{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border:1px solid #bbb;border-radius:8px;margin-top:4px}
+.alt{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.alt button{flex:1;min-height:46px;border-radius:10px;border:1px solid #999;background:#fff;font-size:15px;cursor:pointer;padding:6px}
+.alt button:disabled{opacity:.35;cursor:not-allowed}
+.alt button.ok{background:var(--yesil);color:#fff;border-color:var(--yesil)}
+.alt button.tehlike{background:var(--kirmizi);color:#fff;border-color:var(--kirmizi)}
+.liste button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin:4px 0;min-height:48px;border:1px solid #ccc;border-radius:10px;background:#fff;padding:8px 10px;font-size:15px;cursor:pointer}
+.urun{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin:4px 0;min-height:48px;border:1px solid #ccc;border-radius:10px;background:#fff;padding:8px 10px;font-size:15px;cursor:pointer}
+.bos{color:#777;text-align:center;padding:20px}
+.bolum{font-weight:700;margin:12px 0 4px}
+.kucuk{font-size:12px;color:#666}
+table.gunluk td{text-align:left;padding:4px 6px;border-bottom:1px solid #eee;font-size:14px}
+/* Koyu gri tema */
+html,body{background:#1f1f1f;color:#eee}
+#app{background:#1f1f1f}
+.tabs,.altarama{background:#262626;border-color:#444}
+.tabs button{background:#262626;color:#eee;border-right-color:#555}
+.tabs button.aktif{background:#3a2a31;color:#fff}
+.arti,.masa,.dugme,.adet,.ad,.urun,.liste button,.satirli button,.alt button,.arama button{background:#2e2e2e;color:#eee}
+.kutu{background:#262626;color:#eee}
+.kutu input,.kutu select,.kutu textarea,main input,main select,main textarea,.arama input{background:#2e2e2e;color:#eee;border-color:#555}
+.ozet div{background:#332f1a;color:#fff}
+.arama input{border-color:var(--mavi)}
+.bos,.kucuk,.masa small{color:#aaa}
+.masa em{color:#ddd}
+.guncelle{background:none;border:none;font-size:24px;min-width:44px;min-height:44px;cursor:pointer;color:#111}
+.mlist{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.mlist .dugme{width:100%;min-height:56px;font-size:20px;text-align:left;padding:12px 16px;white-space:normal;border-radius:12px}
+.kutu.liste{width:min(92vw,460px)}
+.kutu.liste .alt{display:flex;flex-direction:column;gap:8px}
+.kutu.liste .alt button{width:100%;min-height:52px;font-size:18px;text-align:left;padding:10px 14px;white-space:normal}
+.alt button.ok{background:var(--yesil);color:#fff}
+header .baslik{color:#111}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const KEY_GERCEK='reyna_kasa_v1', KEY_DEMO='reyna_kasa_demo_v1';
+let KEY=KEY_GERCEK, DEMO=false;
+const ADMIN_NO='99', ADMIN_PIN='9999';
+const PALET=['#8E24AA','#9E9E9E','#F57C00','#2E7D32','#D81B60','#00897B'];
+const SEKMELER=[['ana','Ana sayfa'],['menu','Menüler'],['icecek','İçecekler'],['tatli','Tatlılar'],['diger','Diğer']];
+const ADMIN_SEKMELER=[['menu','Menüler'],['kul','Kullanıcılar'],['yetki','Yetkiler'],['yazici','Ayarlar'],['gunluk','Günlük']];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TL=n=>(Math.round((+n||0)*100)/100).toFixed(2).replace('.',',')+' €';
+const toplam=kal=>kal.reduce((s,k)=>s+k.fiyat*k.adet,0);
+const inp=(id,lab,tip,val)=>`<label>${esc(lab)}<input id="${id}" type="${tip||'text'}"${id==='pin'?' inputmode="numeric" pattern="[0-9]*"':''}${(id==='no'||id==='pin')?' ':''}value="${esc(val??'')}" autocomplete="off"></label>`;
+
+function tohum(){
+  return {
+    ayar:{restoran:'Reyna',alt:'Grillhouse',yaziciIp:''},
+    kullanicilar:[{no:'1',ad:'Demo',pin:'1234',rol:'şef',yetki:{iptal:true,transfer:true,gutschein:true}}],
+    kategoriler:[
+      {id:'k1',ad:'Pideler',sekme:'menu'},{id:'k2',ad:'Izgaralar',sekme:'menu'},
+      {id:'k3',ad:'Soğuk içecekler',sekme:'icecek'},{id:'k4',ad:'Kahveler',sekme:'icecek'},
+      {id:'k5',ad:'Tatlılar',sekme:'tatli'},{id:'k6',ad:'Diğer',sekme:'diger'}
+    ],
+    urunler:[
+      {kod:'1',ad:'Kola',fiyat:3.5,kat:'k3'},{kod:'2',ad:'Fanta',fiyat:3.5,kat:'k3'},
+      {kod:'3',ad:'Adana',fiyat:14.9,kat:'k2'},{kod:'4',ad:'Kuzu şiş',fiyat:18.9,kat:'k2'},
+      {kod:'5',ad:'Sucuklu pide',fiyat:9.9,kat:'k1'}
+    ],
+    masalar:{},log:[],arsiv:[]
+  };
+}
+let db=null;
+dbYukle(false);
+// Gerçek veri ve demo verisi ayrı tutulur; demo bağımsız bir alan
+function dbYukle(demo){
+  KEY=demo?KEY_DEMO:KEY_GERCEK; DEMO=!!demo;
+  let d=null; try{ d=JSON.parse(localStorage.getItem(KEY)); }catch(e){ d=null; }
+  if(!d||!d.urunler) d=tohum();
+  if(demo){
+    // Demo menüsü gerçek restoranın menüsünden gelir; gerçek menü boşsa örnek menü kullanılır
+    let r=null; try{ r=JSON.parse(localStorage.getItem(KEY_GERCEK)); }catch(e){ r=null; }
+    const ornek=tohum();
+    if(r&&r.urunler&&r.urunler.length){ d.kategoriler=r.kategoriler; d.urunler=r.urunler; }
+    else { d.kategoriler=ornek.kategoriler; d.urunler=ornek.urunler; }
+  }
+  Object.values(d.masalar).forEach(m=>m.kalemler.forEach(k=>{ if(!k.lid) k.lid=k.kod; }));
+  db=d;
+}
+function cikis(){ if(DEMO){ try{ localStorage.removeItem(KEY_DEMO); }catch(e){} } U=null; acik=null; dbYukle(false); ciz(); }
+function kaydet(){ try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(e){ alert('Kayıt yapılamadı: '+e.message); } }
+
+// Oturum durumu
+let U=null, acik=null, mod=null, sel={}, sekme='ana', kat=null, aSekme='menu', aKat=null;
+
+function sahipAd(no){ const u=db.kullanicilar.find(x=>x.no===no); return u?u.ad:no; }
+function renkAl(no){ const i=db.kullanicilar.findIndex(x=>x.no===no); return PALET[(i<0?0:i)%PALET.length]; }
+function izin(k){ if(!U||U.admin) return false; if(U.rol==='şef') return true; return !!(U.yetki&&U.yetki[k]); }
+function kalem(lid){ const m=acik&&db.masalar[acik]; return m?m.kalemler.find(x=>x.lid===lid):null; }
+let _seq=0;
+const newLid=()=>'l'+Date.now().toString(36)+(++_seq)+Math.random().toString(36).slice(2,5);
+function tumKal(){ return db.masalar[acik].kalemler.map(k=>({...k})); }
+function seciliKal(){ return db.masalar[acik].kalemler.filter(k=>sel[k.lid]>0).map(k=>({...k,adet:sel[k.lid]})); }
+function kayitEkle(o){ db.log.push({zaman:Date.now(),masa:acik,kisi:U.ad||U.no,...o}); }
+function dus(kl){
+  const m=db.masalar[acik];
+  kl.forEach(s=>{ const k=m.kalemler.find(x=>x.lid===s.lid); if(k){ k.adet-=s.adet; if(k.gon>k.adet) k.gon=k.adet; } });
+  m.kalemler=m.kalemler.filter(k=>k.adet>0);
+  if(!m.kalemler.length) delete db.masalar[acik];
+  sel={}; mod=null;
+  if(!db.masalar[acik]) acik=null;
+}
+
+// Modal
+function modal(baslik,govde,dugmeler,liste){
+  const bg=document.createElement('div'); bg.className='bg';
+  bg.innerHTML=`<div class="kutu${liste?' liste':''}"><h3>${esc(baslik)}</h3><div class="govde">${govde}</div><div class="alt">${dugmeler.map((d,i)=>`<button class="${d.cls||''}" data-i="${i}" ${d.dis?'disabled':''}>${esc(d.ad)}</button>`).join('')}</div></div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('click',e=>{
+    if(e.target===bg){ bg.remove(); return; }
+    const b=e.target.closest('button[data-i]'); if(!b||b.disabled) return;
+    const d=dugmeler[+b.dataset.i];
+    if(!d.f || d.f(bg.querySelector('.govde'))!==false) bg.remove();
+  });
+  const ilk=bg.querySelector('input,textarea'); if(ilk) setTimeout(()=>ilk.focus(),30);
+  return bg;
+}
+
+// Ekran çizimi
+let mnuSayfa=false;
+function ciz(){
+  let body='', alt='';
+  if(!U) body=girisHtml();
+  else if(U.admin) body=adminHtml();
+  else if(mnuSayfa&&acik) body=menuSayfaHtml();
+  else if(sekme!=='ana') body=katHtml();
+  else if(acik){ const p=masaHtml().split('<!--ALT-->'); body=p[0]; alt=(p[1]||'')+aramaHtml(); }
+  else body=masalarHtml();
+  let h=`<header>${U?'<button class="geri" data-a="geri">↩</button>':'<span style="min-width:44px"></span>'}<div class="baslik">${esc(db.ayar.restoran.toUpperCase())}<small>${esc(db.ayar.alt)}</small></div>${U?'<button class="menu" data-a="menu">⋮</button>':'<button class="guncelle" data-a="guncelle" title="Güncelle">⟳</button>'}</header><main>${body}</main>`;
+  if(alt) h+=`<div class="altarama">${alt}</div>`;
+  if(U&&!(mnuSayfa&&acik)) h+= U.admin ? altSekme(ADMIN_SEKMELER,aSekme,'asekme') : altSekme(SEKMELER,sekme,'sekme');
+  $('#app').innerHTML=h;
+}
+function altSekme(liste,aktif,a){
+  return `<nav class="tabs">${liste.map(([k,ad])=>`<button class="${aktif===k?'aktif':''}" data-a="${a}" data-v="${k}">${ad}</button>`).join('')}</nav>`;
+}
+
+function girisHtml(){
+  return `<div class="izgara" style="grid-template-columns:1fr 1fr;margin-top:20px">
+  <button class="masa" data-a="giris" data-v="giris"><b>Giriş</b><small>Kullanıcı ve şifre</small></button>
+  <button class="masa" data-a="giris" data-v="demo"><b>Demo</b><small>Hazır kullanıcı</small></button>
+  <button class="masa" data-a="giris" data-v="yonetici"><b>Yönetici</b><small>Ayar paneli</small></button>
+  <button class="masa" data-a="giris" data-v="yazici"><b>Yazıcı</b><small>Wi-Fi yazıcı IP</small></button>
+  </div>`;
+}
+
+// Uyarıları tarayıcının kendi penceresi yerine uygulamanın kendi penceresinde göster
+window.alert=function(m){ modal('Servio',`<p>${esc(m)}</p>`,[{ad:'Tamam',cls:'ok'}]); };
+
+function masalarHtml(){
+  const benim=U.rol==='şef';
+  const liste=Object.entries(db.masalar).filter(([n,m])=>benim||m.sahip===U.no)
+    .sort((a,b)=>a[0].localeCompare(b[0],'tr',{numeric:true}));
+  let h='<div class="izgara"><button class="arti" data-a="masa-sor">+</button>';
+  for(const [n,m] of liste){
+    const renk=m.sahip===U.no?'var(--mavi)':renkAl(m.sahip);
+    h+=`<button class="masa" style="border-color:${renk}" data-a="masa-ac" data-v="${esc(n)}"><b>${esc(n)}</b><small>${TL(toplam(m.kalemler))}</small>${benim?`<em style="color:${renk}">${esc(sahipAd(m.sahip))}</em>`:''}</button>`;
+  }
+  h+='</div>';
+  if(!liste.length) h+='<p class="bos">Açık masa yok. + ile masa aç.</p>';
+  return h;
+}
+
+function masaHtml(){
+  const m=db.masalar[acik];
+  const kal=m.kalemler, top=toplam(kal), seTop=toplam(seciliKal());
+  let h=`<div class="bolum">Masa ${esc(acik)} · ${esc(sahipAd(m.sahip))}</div>`;
+  if(!kal.length) h+='<p class="bos">Ürün yok. Kod yaz ya da alttaki menüden seç.</p>';
+  kal.forEach(k=>{
+    const sc=mod?(sel[k.lid]||0):k.adet;
+    const tutar=mod?k.fiyat*sc:k.fiyat*k.adet;
+    h+=`<div class="satir"><button class="adet" data-a="${mod?'sel-eksi':'kal-eksi'}" data-v="${esc(k.lid)}">${sc}</button><button class="ad${(!mod&&k.gon&&k.adet===k.gon)?' kilit':''}${(!mod&&k.ek&&!k.gon)?' ekli':''}" data-a="${mod?'sel-arti':'kal-arti'}" data-v="${esc(k.lid)}"><span>${esc(k.ad)}${(k.not&&!mod)?`<br><i class="kucuk" style="font-size:13px;font-weight:700;color:#FFD400;white-space:normal;overflow-wrap:anywhere">${esc(k.not)}</i>`:''}</span><span class="f">${TL(tutar)}</span></button>${(mod||k.gon)?'':`<button class="kalem" data-a="kal-duz" data-v="${esc(k.lid)}">✎</button>`}</div>`;
+  });
+  h+='<!--ALT-->';
+  if(mod){
+    const ad={bol:'Masayı böl',transfer:'Masa transferi',iptal:'Masa iptali',gutschein:'Gutschein'}[mod];
+    h+=`<div class="ozet"><div>Kalan ${TL(top-seTop)}</div><div>Seçilen ${TL(seTop)}</div></div><div class="bolum">${ad}</div><div class="satirli">`;
+    if(mod==='bol') h+=`<button data-a="ode" data-v="kart" data-s="1">Seçileni Kart</button><button data-a="ode" data-v="nakit" data-s="1">Seçileni Nakit</button>`;
+    if(mod==='transfer') h+=`<button data-a="uygula" data-v="transfer" data-s="1">Seçileni gönder</button><button data-a="uygula" data-v="transfer" data-s="0">Tümünü gönder</button>`;
+    if(mod==='iptal') h+=`<button class="${izin('iptal')?'':'soluk'}" data-a="uygula" data-v="iptal" data-s="1">Seçileni iptal et</button><button class="${izin('iptal')?'':'soluk'}" data-a="uygula" data-v="iptal" data-s="0">Tümünü iptal et</button>`;
+    if(mod==='gutschein') h+=`<button class="${izin('gutschein')?'':'soluk'}" data-a="ode" data-v="gutschein" data-s="1">Seçileni Gutschein</button><button class="${izin('gutschein')?'':'soluk'}" data-a="ode" data-v="gutschein" data-s="0">Tümünü Gutschein</button>`;
+    h+=`<button data-a="mod" data-v="none">Vazgeç</button></div>`;
+  } else {
+    h+=`<div class="ozet"><div>Toplam ${TL(top)}</div></div>`;
+  }
+  return h;
+}
+function aramaHtml(){
+  return `<div class="arama"><input id="kodgir" inputmode="numeric" placeholder="Ürün kodu"><button data-a="kod-ekle" title="Kod varsa ekle, yoksa masayı gönder">➜</button><button data-a="ara-ac" title="Ara">🔍</button></div>`;
+}
+
+function katHtml(){
+  const sek=SEKMELER.find(s=>s[0]===sekme);
+  let h=`<div class="bolum">${esc(sek[1])} ${acik?'· Masa '+esc(acik):'· masa açık değil'}</div>`;
+  if(!kat){
+    const kl=db.kategoriler.filter(k=>k.sekme===sekme);
+    h+=`<div class="liste">${kl.map(k=>`<button data-a="kat-ac" data-v="${esc(k.id)}">${esc(k.ad)}</button>`).join('')||'<p class="bos">Bu sekmede kategori yok. Yönetici panelinden ekle.</p>'}</div>`;
+  } else {
+    const c=db.kategoriler.find(x=>x.id===kat);
+    h+=`<button class="dugme" style="width:100%;min-height:44px;margin-bottom:6px" data-a="kat-geri">← ${esc(c?c.ad:'')}</button>`;
+    h+=db.urunler.filter(u=>u.kat===kat).map(u=>{
+      const q=acik&&db.masalar[acik]?db.masalar[acik].kalemler.filter(x=>x.kod===u.kod).reduce((s,x)=>s+x.adet,0):0;
+      return `<div class="satir"><button class="adet" data-a="kod-eksi" data-v="${esc(u.kod)}">${q}</button><button class="ad" data-a="urun-ekle" data-v="${esc(u.kod)}"><span>${esc(u.ad)} <span class="kucuk">kod ${esc(u.kod)}</span></span><span class="f">${TL(u.fiyat)}</span></button></div>`;
+    }).join('')||'<p class="bos">Ürün yok.</p>';
+  }
+  return h;
+}
+
+// Masa ve sipariş işlemleri
+function masaSor(){
+  modal('Masa numarası',inp('no','Masa no','tel'),[
+    {ad:'Tamam',cls:'ok',f:r=>{ const n=r.querySelector('#no').value.trim(); if(!n) return false; masaAc(n); }},
+    {ad:'İptal'}]);
+}
+function masaAc(no){
+  no=String(no).trim();
+  const m=db.masalar[no];
+  if(m && m.sahip!==U.no && U.rol!=='şef'){ alert('Bu masa zaten mevcut (açan: '+sahipAd(m.sahip)+')'); return; }
+  if(!m){ db.masalar[no]={sahip:U.no,kalemler:[]}; kaydet(); }
+  acik=no; sel={}; mod=null; kat=null; sekme='ana';
+  ciz();
+}
+function masadanCik(){
+  if(acik && db.masalar[acik] && !db.masalar[acik].kalemler.length) delete db.masalar[acik];
+  kaydet(); acik=null; mod=null; sel={}; sekme='ana'; kat=null; ciz();
+}
+function urunEkle(kod){
+  if(!acik){ alert('Önce masa aç'); return; }
+  const u=db.urunler.find(x=>x.kod===String(kod));
+  if(!u){ alert('Bu kod bulunamadı'); return; }
+  const m=db.masalar[acik]; const k=m.kalemler.find(x=>x.kod===u.kod&&!x.gon);
+  if(k) k.adet++; else m.kalemler.push({lid:newLid(),kod:u.kod,ad:u.ad,fiyat:u.fiyat,adet:1,not:'',gon:0,ek:m.kalemler.some(x=>x.gon)});
+  kaydet(); ciz();
+}
+function kodEksi(kod){
+  const m=db.masalar[acik]; if(!m) return;
+  const ks=m.kalemler.filter(x=>x.kod===kod&&x.adet>(x.gon||0));
+  if(!ks.length){ alert('Azaltılabilecek adet yok'); return; }
+  const k=ks[ks.length-1];
+  k.adet--;
+  if(k.adet<=0) m.kalemler=m.kalemler.filter(x=>x!==k);
+  kaydet(); ciz();
+}
+function kodEkle(){
+  const el=$('#kodgir'); if(!el) return;
+  const v=el.value.trim();
+  if(v){ urunEkle(v); return; }
+  siparisGonder();
+}
+function siparisGonder(){
+  if(!acik) return;
+  const m=db.masalar[acik];
+  if(!m||!m.kalemler.length){ alert('Masa boş, gönderilecek ürün yok'); return; }
+  m.gonderildi=Date.now();
+  m.kalemler.forEach(k=>{ k.gon=k.adet; k.ek=false; });
+  kaydet();
+  acik=null; mod=null; sel={}; kat=null; sekme='ana';
+  ciz();
+}
+function araAc(){
+  if(!acik){ alert('Önce masa aç'); return; }
+  const bg=modal('Ürün ara','<input id="q" placeholder="Ürün adı yaz (A, Ad, Adana…)" autocomplete="off"><div id="sonuc" style="margin-top:8px"></div>',[{ad:'Kapat'}]);
+  const q=bg.querySelector('#q'), out=bg.querySelector('#sonuc');
+  const goster=()=>{
+    const s=q.value.trim().toLocaleLowerCase('tr');
+    const liste=s?db.urunler.filter(u=>u.ad.toLocaleLowerCase('tr').startsWith(s)):db.urunler;
+    out.innerHTML=liste.map(u=>`<button class="urun" data-a="urun-ekle" data-v="${esc(u.kod)}"><span>${esc(u.ad)}</span><b>${TL(u.fiyat)}</b></button>`).join('')||'<p class="bos">Bulunamadı</p>';
+  };
+  q.addEventListener('input',goster); goster();
+}
+function kalemDuz(kod){
+  const k=kalem(kod); if(!k) return;
+  if(k.gon){ alert('Gönderilmiş üründe not değiştirilemez'); return; }
+  modal('Ürün düzenle',`<p><b>${esc(k.ad)}</b></p>${inp('adet','Adet','number',k.adet)}<label>Not<textarea id="not" rows="2">${esc(k.not||'')}</textarea></label><p class="kucuk">Adet 0 yapılırsa ürün masadan çıkar.</p>`,[
+    {ad:'Tamam',cls:'ok',f:r=>{
+      const a=parseInt(r.querySelector('#adet').value,10);
+      if(isNaN(a)||a<0){ alert('Geçerli adet gir'); return false; }
+      const m=db.masalar[acik];
+      if(k.gon&&a<k.gon){ alert('Gönderilmiş ürün azaltılamaz'); return false; }
+      if(a===0) m.kalemler=m.kalemler.filter(x=>x.lid!==kod); else k.adet=a;
+      k.not=r.querySelector('#not').value;
+      kaydet(); ciz();
+    }},
+    {ad:'İptal'}]);
+}
+function odeAc(y,secili){
+  if(!acik) return;
+  if(y==='gutschein'&&!izin('gutschein')){ alert('Bu işlem için yetkin yok'); return; }
+  const kl=secili?seciliKal():tumKal();
+  if(!kl.length){ alert(secili?'Önce ürün seç':'Masa boş'); return; }
+  const tutar=toplam(kl);
+  const et={kart:'Kart',nakit:'Nakit',gutschein:'Gutschein'}[y];
+  modal(et+' ödeme',`<p>Tutar: <b>${TL(tutar)}</b></p>${inp('bah','Bahşiş (isteğe bağlı)','number','')}`,[
+    {ad:'Onayla',cls:'ok',f:r=>{
+      if(!confirm(`${et} ${TL(tutar)} ödemesi alınsın mı?\nSeçilen ürünler masadan çıkacak.`)) return false;
+      const b=parseFloat(r.querySelector('#bah').value)||0;
+      kayitEkle({islem:'odeme',yontem:y,tutar,bahsis:b,satirlar:kl.map(x=>({ad:x.ad,adet:x.adet,fiyat:x.fiyat}))});
+      dus(kl); kaydet(); ciz();
+    }},
+    {ad:'İptal'}]);
+}
+function islemUygula(tip,secili){
+  if(!acik) return;
+  if(!izin(tip)){ alert('Bu işlem için yetkin yok'); return; }
+  const kl=secili?seciliKal():tumKal();
+  if(!kl.length){ alert('Önce ürün seç'); return; }
+  const satirlar=kl.map(x=>({ad:x.ad,adet:x.adet,fiyat:x.fiyat}));
+  if(tip==='iptal'){
+    if(!confirm(`${TL(toplam(kl))} tutarındaki ürünler iptal edilsin mi?`)) return;
+    kayitEkle({islem:'iptal',tutar:toplam(kl),satirlar});
+    dus(kl); kaydet(); ciz(); return;
+  }
+  modal('Masa transferi',inp('hedef','Hedef masa no','tel'),[
+    {ad:'Gönder',cls:'ok',f:r=>{
+      const h=r.querySelector('#hedef').value.trim();
+      if(!h||h===acik){ alert('Geçerli bir masa no gir'); return false; }
+      const mevcut=db.masalar[h];
+      if(mevcut&&mevcut.sahip!==U.no&&U.rol!=='şef'){ alert('Bu masa zaten mevcut'); return false; }
+      const hm=mevcut||{sahip:U.no,kalemler:[]};
+      kl.forEach(s=>{ const ex=hm.kalemler.find(x=>x.kod===s.kod&&!x.gon); if(ex) ex.adet+=s.adet; else hm.kalemler.push({...s,lid:newLid(),gon:0}); });
+      db.masalar[h]=hm;
+      kayitEkle({islem:'transfer',hedef:h,tutar:toplam(kl),satirlar});
+      dus(kl); acik=null; kaydet(); ciz();
+    }},
+    {ad:'İptal'}]);
+}
+function menuAc(){
+  if(acik){ mnuSayfa=true; ciz(); return; }
+  modal('Menü','',[{ad:'Çıkış',cls:'tehlike',f:()=>{ cikis(); }},{ad:'Kapat'}],true);
+}
+function menuSayfaHtml(){
+  const b=(v,ad,dis)=>`<button class="dugme" data-a="mnu" data-v="${v}" ${dis?'disabled':''}>${ad}</button>`;
+  return `<h3 style="margin:10px 0 4px">Masa ${esc(acik)}</h3><p class="kucuk">İşlem seç</p><div class="mlist">`+
+    b('bol','Masayı böl')+
+    b('transfer','Masa transferi')+
+    b('iptal','Masa iptali',!izin('iptal'))+
+    b('gutschein','Gutschein',!izin('gutschein'))+
+    b('kart','Kart (tümü)')+
+    b('nakit','Nakit (tümü)')+
+    b('cik','Masadan çık')+
+    b('kapat','Kapat')+
+    `</div>`;
+}
+function mnuCalistir(v){
+  mnuSayfa=false;
+  if(v==='bol'){ mod='bol'; sel={}; }
+  else if(v==='transfer'){ mod='transfer'; sel={}; }
+  else if(v==='iptal'){ mod='iptal'; sel={}; }
+  else if(v==='gutschein'){ mod='gutschein'; sel={}; }
+  else if(v==='kart'){ ciz(); odeAc('kart',false); return; }
+  else if(v==='nakit'){ ciz(); odeAc('nakit',false); return; }
+  else if(v==='cik'){ masadanCik(); return; }
+  ciz();
+}
+function geri(){
+  if(mnuSayfa){ mnuSayfa=false; ciz(); return; }
+  if(U.admin){ cikis(); return; }
+  if(acik){ masadanCik(); return; }
+  if(sekme!=='ana'){ sekme='ana'; kat=null; ciz(); return; }
+  cikis();
+}
+function oturumAc(u){ U=u; acik=null; mod=null; sel={}; sekme='ana'; kat=null; ciz(); }
+
+function girisEylem(v){
+  if(v==='giris'){
+    modal('Giriş',inp('no','Kullanıcı no','tel')+inp('pin','Şifre','password'),[
+      {ad:'Giriş yap',cls:'ok',f:r=>{
+        const no=r.querySelector('#no').value.trim(), pin=r.querySelector('#pin').value;
+        const u=db.kullanicilar.find(x=>x.no===no&&x.pin===pin);
+        if(!u){ alert('Kullanıcı no veya şifre hatalı'); return false; }
+        oturumAc(u);
+      }},
+      {ad:'İptal'}]);
+  } else if(v==='demo'){
+    modal('Demo',`<p>Demo kullanıcı: <b>1</b> · Şifre: <b>1234</b></p><p class="kucuk">Demo menü hazır. Onayla ile gir.</p>`,[
+      {ad:'Onayla',cls:'ok',f:()=>{ dbYukle(true); const u=db.kullanicilar.find(x=>x.no==='1'); if(u) oturumAc(u); }},
+      {ad:'İptal'}]);
+  } else if(v==='yonetici'){
+    modal('Yönetici girişi',inp('no','Yönetici no','tel')+inp('pin','Şifre','password'),[
+      {ad:'Giriş yap',cls:'ok',f:r=>{
+        if(r.querySelector('#no').value.trim()!==ADMIN_NO||r.querySelector('#pin').value!==ADMIN_PIN){ alert('Hatalı giriş'); return false; }
+        U={admin:true,ad:'Yönetici'}; aSekme='menu'; aKat=null; ciz();
+      }},
+      {ad:'İptal'}]);
+  } else if(v==='yazici'){
+    modal('Wi-Fi yazıcı',inp('ip','Yazıcı IP adresi','text',db.ayar.yaziciIp)+'<p class="kucuk">Not: Tarayıcı, yazıcıya doğrudan çıktı gönderemez. Gerçek çıktı için yerel bir yardımcı gerekir. Şimdilik sadece IP kaydedilir.</p>',[
+      {ad:'Kaydet',cls:'ok',f:r=>{ db.ayar.yaziciIp=r.querySelector('#ip').value.trim(); kaydet(); alert('Kaydedildi'); }},
+      {ad:'İptal'}]);
+  }
+}
+
+// Yönetici paneli
+function adminHtml(){
+  if(aSekme==='menu') return adminMenu();
+  if(aSekme==='kul') return adminKul();
+  if(aSekme==='yetki') return adminYetki();
+  if(aSekme==='yazici') return adminAyar();
+  return adminGunluk();
+}
+function adminMenu(){
+  if(aKat) return adminKatDetay();
+  let h='<div class="satirli"><button data-a="kat-yeni">+ Kategori</button></div>';
+  for(const [sk,ad] of SEKMELER.slice(1)){
+    h+=`<div class="bolum">${ad}</div>`;
+    const kl=db.kategoriler.filter(k=>k.sekme===sk);
+    kl.forEach(k=>{ h+=`<div class="liste"><button data-a="kat-duz" data-v="${esc(k.id)}">${esc(k.ad)}<span class="kucuk">${db.urunler.filter(u=>u.kat===k.id).length} ürün</span></button></div>`; });
+    if(!kl.length) h+='<p class="kucuk">Kategori yok</p>';
+  }
+  return h;
+}
+function adminKatDetay(){
+  const k=db.kategoriler.find(x=>x.id===aKat);
+  if(!k){ aKat=null; return adminMenu(); }
+  let h=`<button class="dugme" style="width:100%;min-height:44px" data-a="akat-geri">← ${esc(k.ad)}</button><div class="satirli"><button data-a="urun-yeni">+ Ürün ekle</button><button data-a="kat-sil">Kategoriyi sil</button></div>`;
+  db.urunler.filter(u=>u.kat===k.id).forEach(u=>{
+    h+=`<div class="satir"><div class="ad" style="cursor:default"><span>${esc(u.ad)} <span class="kucuk">kod ${esc(u.kod)}</span></span><span class="f">${TL(u.fiyat)}</span></div><button class="kalem" data-a="urun-sil" data-v="${esc(u.kod)}" title="Sil">🗑</button></div>`;
+  });
+  return h;
+}
+function sekmeSecim(){ return `<label>Sekme<select id="sek">${SEKMELER.slice(1).map(([k,a])=>`<option value="${k}">${a}</option>`).join('')}</select></label>`; }
+function yeniKod(){ const dolu=new Set(db.urunler.map(u=>u.kod)); let i=1; while(dolu.has(String(i))) i++; return String(i); }
+
+function adminKul(){
+  let h='<div class="satirli"><button data-a="kul-yeni">+ Kullanıcı ekle</button></div>';
+  db.kullanicilar.forEach(u=>{ h+=`<div class="liste"><button data-a="kul-duz" data-v="${esc(u.no)}"><span>${esc(u.no)} · ${esc(u.ad)}</span><span class="kucuk">${esc(u.rol)}</span></button></div>`; });
+  return h;
+}
+function adminYetki(){
+  return db.kullanicilar.map(u=>`<div class="liste"><div class="ad" style="cursor:default;display:block"><b>${esc(u.ad)}</b> <span class="kucuk">${u.rol==='şef'?'Şef: her yetki açık':''}</span><div style="margin-top:6px">${['iptal','transfer','gutschein'].map(k=>`<label style="display:inline-block;margin-right:12px"><input type="checkbox" data-a="yetki-chk" data-v="${esc(u.no)}|${k}" ${u.rol==='şef'||(u.yetki&&u.yetki[k])?'checked':''} ${u.rol==='şef'?'disabled':''}> ${k}</label>`).join('')}</div></div></div>`).join('')||'<p class="bos">Kullanıcı yok</p>';
+}
+function adminAyar(){
+  return `<div class="bolum">Restoran adı (fiş üstü)</div><input id="ayR" value="${esc(db.ayar.restoran)}"><div class="bolum">Alt yazı</div><input id="ayA" value="${esc(db.ayar.alt)}"><div class="bolum">Yazıcı IP</div><input id="ayY" value="${esc(db.ayar.yaziciIp||'')}" placeholder="192.168.1.50"><div class="satirli"><button data-a="ayar-kaydet">Kaydet</button></div><p class="kucuk">Yazıcıya gerçek çıktı için yerel yardımcı gerekir. Bu sürümde sadece IP kaydedilir.</p>`;
+}
+function adminGunluk(){
+  const L=db.log;
+  const topla=f=>L.filter(f).reduce((s,x)=>s+(+x.tutar||0),0);
+  const odeme=y=>topla(x=>x.islem==='odeme'&&x.yontem===y);
+  const bahsis=L.filter(x=>x.islem==='odeme').reduce((s,x)=>s+(+x.bahsis||0),0);
+  const satir=(a,b)=>`<tr><td>${esc(a)}</td><td style="text-align:right">${b}</td></tr>`;
+  const urun={}; L.forEach(x=>(x.satirlar||[]).forEach(s=>{ urun[s.ad]=(urun[s.ad]||0)+s.adet; }));
+  const saat={}; L.filter(x=>x.islem==='odeme').forEach(x=>{ const h=new Date(x.zaman).getHours()+':00'; saat[h]=(saat[h]||0)+x.tutar; });
+  const kisi={}; L.filter(x=>x.islem==='odeme').forEach(x=>{ kisi[x.kisi]=(kisi[x.kisi]||0)+x.tutar; });
+  const trf=L.filter(x=>x.islem==='transfer');
+  const iptaller=L.filter(x=>x.islem==='iptal');
+  return `<div class="bolum">Özet</div><table class="gunluk" style="width:100%">
+    ${satir('Toplam ciro',TL(topla(x=>x.islem==='odeme')))}${satir('Nakit',TL(odeme('nakit')))}${satir('Kart',TL(odeme('kart')))}${satir('Gutschein',TL(odeme('gutschein')))}${satir('Bahşiş',TL(bahsis))}${satir('İptal tutarı',TL(topla(x=>x.islem==='iptal')))}${satir('İptal sayısı',iptaller.length)}${satir('Transfer sayısı',trf.length)}
+    </table>
+    <div class="bolum">Ürün adetleri</div><table class="gunluk" style="width:100%">${Object.entries(urun).sort((a,b)=>b[1]-a[1]).map(([a,b])=>satir(a,b+' adet')).join('')||'<tr><td>Henüz satış yok</td></tr>'}</table>
+    <div class="bolum">Personel (ödeme tutarı)</div><table class="gunluk" style="width:100%">${Object.entries(kisi).map(([a,b])=>satir(a,TL(b))).join('')||'<tr><td>Yok</td></tr>'}</table>
+    <div class="bolum">Saatlik satış</div><table class="gunluk" style="width:100%">${Object.entries(saat).sort().map(([a,b])=>satir(a,TL(b))).join('')||'<tr><td>Yok</td></tr>'}</table>
+    <div class="bolum">Transferler</div><table class="gunluk" style="width:100%">${trf.map(x=>satir(`${x.kisi} · ${x.masa} → ${x.hedef}`,TL(x.tutar))).join('')||'<tr><td>Yok</td></tr>'}</table>
+    <div class="bolum">İptaller</div><table class="gunluk" style="width:100%">${iptaller.map(x=>satir(`${x.kisi} · masa ${x.masa}`,TL(x.tutar))).join('')||'<tr><td>Yok</td></tr>'}</table>
+    <div class="satirli"><button data-a="gun-kapat">Günü kapat (arşive al)</button></div>`;
+}
+
+function adminEylem(a,v,el){
+  switch(a){
+    case 'asekme': aSekme=v; aKat=null; ciz(); return;
+    case 'kat-yeni':
+      modal('Yeni kategori',inp('ad','Kategori adı')+sekmeSecim(),[
+        {ad:'Ekle',cls:'ok',f:r=>{ const ad=r.querySelector('#ad').value.trim(); if(!ad){ alert('Ad gir'); return false; }
+          db.kategoriler.push({id:'k'+Date.now(),ad,sekme:r.querySelector('#sek').value}); kaydet(); ciz(); }},
+        {ad:'İptal'}]); return;
+    case 'kat-duz': aKat=v; ciz(); return;
+    case 'akat-geri': aKat=null; ciz(); return;
+    case 'kat-sil': {
+      if(db.urunler.some(u=>u.kat===aKat)){ alert('Önce kategorideki ürünleri sil'); return; }
+      if(!confirm('Kategori silinsin mi?')) return;
+      db.kategoriler=db.kategoriler.filter(k=>k.id!==aKat); aKat=null; kaydet(); ciz(); return; }
+    case 'urun-yeni':
+      modal('Yeni ürün',inp('kod','Kod (boşsa otomatik)','tel',yeniKod())+inp('ad','Ürün adı')+inp('fiyat','Fiyat (€)','number',''),[
+        {ad:'Ekle',cls:'ok',f:r=>{
+          const kod=(r.querySelector('#kod').value.trim())||yeniKod();
+          const ad=r.querySelector('#ad').value.trim(); const fiyat=parseFloat(r.querySelector('#fiyat').value);
+          if(!ad||isNaN(fiyat)||fiyat<0){ alert('Ad ve geçerli fiyat gir'); return false; }
+          if(db.urunler.some(u=>u.kod===kod)){ alert('Bu kod zaten var'); return false; }
+          db.urunler.push({kod,ad,fiyat,kat:aKat}); kaydet(); ciz(); }},
+        {ad:'İptal'}]); return;
+    case 'urun-sil':
+      if(!confirm('Ürün silinsin mi?')) return;
+      db.urunler=db.urunler.filter(u=>u.kod!==v); kaydet(); ciz(); return;
+    case 'kul-yeni': kulForm(null); return;
+    case 'kul-duz': kulForm(db.kullanicilar.find(x=>x.no===v)); return;
+    case 'yetki-chk': {
+      const [no,k]=v.split('|'); const u=db.kullanicilar.find(x=>x.no===no);
+      if(u){ u.yetki=u.yetki||{}; u.yetki[k]=el.checked; kaydet(); } return; }
+    case 'ayar-kaydet':
+      db.ayar.restoran=$('#ayR').value.trim()||db.ayar.restoran;
+      db.ayar.alt=$('#ayA').value.trim();
+      db.ayar.yaziciIp=$('#ayY').value.trim();
+      kaydet(); ciz(); return;
+    case 'gun-kapat':
+      if(!confirm('Günü kapatıp kayıtları arşive almak istiyor musun?')) return;
+      db.arsiv.push({tarih:new Date().toISOString(),log:db.log}); db.log=[]; kaydet(); ciz(); return;
+  }
+}
+function kulForm(u){
+  const yeni=!u;
+  const rol=`<label>Rol<select id="rol"><option value="garson" ${u&&u.rol==='garson'?'selected':''}>Garson</option><option value="şef" ${u&&u.rol==='şef'?'selected':''}>Şef</option></select></label>`;
+  const dugmeler=[{ad:'Kaydet',cls:'ok',f:r=>{
+      const no=r.querySelector('#no').value.trim(), ad=r.querySelector('#ad').value.trim(), pin=r.querySelector('#pin').value.trim(), rl=r.querySelector('#rol').value;
+      if(!no||!ad){ alert('No ve ad gir'); return false; }
+      if(no===ADMIN_NO){ alert('Bu no yönetici için ayrılmış'); return false; }
+      if(!/^\d{4}$/.test(pin)){ alert('Şifre 4 haneli rakam olmalı'); return false; }
+      if(db.kullanicilar.some(x=>x.no===no&&x!==u)){ alert('Bu kullanıcı no zaten var'); return false; }
+      if(u){ u.no=no; u.ad=ad; u.pin=pin; u.rol=rl; }
+      else db.kullanicilar.push({no,ad,pin,rol:rl,yetki:{iptal:false,transfer:false,gutschein:false}});
+      kaydet(); ciz(); }},
+    {ad:'İptal'}];
+  if(!yeni) dugmeler.splice(1,0,{ad:'Sil',cls:'tehlike',f:()=>{
+      if(Object.values(db.masalar).some(m=>m.sahip===u.no)){ alert('Bu kullanıcının açık masası var'); return false; }
+      if(!confirm(u.ad+' silinsin mi?')) return false;
+      db.kullanicilar=db.kullanicilar.filter(x=>x!==u); kaydet(); ciz(); }});
+  modal(yeni?'Yeni kullanıcı':'Kullanıcı düzenle',inp('no','Kullanıcı no','tel',u?u.no:'')+inp('ad','Ad',null,u?u.ad:'')+inp('pin','Şifre (4 rakam)','password',u?u.pin:'')+rol,dugmeler);
+}
+
+// Olay yönetimi
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]'); if(!t) return;
+  eylem(t.dataset.a,t.dataset.v,t);
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='kodgir'&&e.target.value.trim()) kodEkle(); });
+
+function eylem(a,v,el){
+  if(a.startsWith('asekme')||a==='kat-yeni'||a.startsWith('kat-')||a.startsWith('akat')||a.startsWith('urun-')||a.startsWith('kul-')||a.startsWith('yetki')||a.startsWith('ayar')||a.startsWith('gun-')){
+    if(U&&U.admin){ adminEylem(a,v,el); return; }
+  }
+  switch(a){
+    case 'giris': girisEylem(v); return;
+    case 'mnu': mnuCalistir(v); return;
+    case 'guncelle': location.reload(); return;
+    case 'geri': geri(); return;
+    case 'menu': menuAc(); return;
+    case 'sekme': sekme=v; kat=null; mod=null; sel={}; ciz(); return;
+    case 'masa-sor': masaSor(); return;
+    case 'masa-ac': masaAc(v); return;
+    case 'kat-ac': kat=v; ciz(); return;
+    case 'kat-geri': kat=null; ciz(); return;
+    case 'urun-ekle': urunEkle(v); return;
+    case 'kod-ekle': kodEkle(); return;
+    case 'ara-ac': araAc(); return;
+    case 'kal-arti': { const k=kalem(v); if(k){ if(k.gon&&k.adet===k.gon){ alert('Gönderilmiş ürün, ürün kodu ile artırılır'); return; } k.adet++; kaydet(); ciz(); } return; }
+    case 'kal-eksi': { const k=kalem(v); if(k){ if(k.gon&&k.adet<=k.gon){ alert('Gönderilmiş ürün azaltılamaz'); return; } k.adet--; if(k.adet<=0) db.masalar[acik].kalemler=db.masalar[acik].kalemler.filter(x=>x.lid!==v); kaydet(); ciz(); } return; }
+    case 'kal-duz': kalemDuz(v); return;
+    case 'kod-eksi': kodEksi(v); return;
+    case 'sel-arti': { const k=kalem(v); if(k&&(sel[v]||0)<k.adet){ sel[v]=(sel[v]||0)+1; ciz(); } return; }
+    case 'sel-eksi': { if(sel[v]>0){ sel[v]--; if(!sel[v]) delete sel[v]; ciz(); } return; }
+    case 'mod': mod=(v==='none')?null:v; sel={}; ciz(); return;
+    case 'ode': odeAc(v,el.dataset.s==='1'); return;
+    case 'uygula': islemUygula(v,el.dataset.s==='1'); return;
+  }
+}
+
+ciz();
+</script>
+</body>
+</html>
