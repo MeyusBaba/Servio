@@ -186,7 +186,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-40';
+const SURUM='2026.12.22-41';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -408,7 +408,9 @@ function istList(){ return db.istasyonlar||[]; }
 function katIstler(c){ if(c&&Array.isArray(c.istler)&&c.istler.length) return c.istler; if(c&&c.ist) return [c.ist]; return ['Genel']; }
 function istasyonDegeri(kod){ const u=db.urunler.find(x=>x.kod===kod); return katIstler(u&&db.kategoriler.find(c=>c.id===u.kat)); }
 function mutIst(){ return (U&&U.rol==='mutfak'&&U.ist&&U.ist!=='Hepsi')?U.ist:null; }
-function mutAcik(){ const liste=(Array.isArray(mutFiltre)&&mutFiltre.length)?mutFiltre:(mutIst()?[mutIst()]:null); return (db.siparisler||[]).filter(s=>!s.hazir && (!liste || liste.includes(s.ist||'Mutfak'))); }
+// Bölüm adı karşılaştırması: büyük/küçük harf ve Türkçe harfler fark etmez (bar = Bar, Fırın = Firin)
+function bolumNrm(x){ return String(x||'').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').trim(); }
+function mutAcik(){ const liste=(Array.isArray(mutFiltre)&&mutFiltre.length)?mutFiltre:(mutIst()?[mutIst()]:null); return (db.siparisler||[]).filter(s=>!s.hazir && (!liste || liste.some(b=>bolumNrm(b)===bolumNrm(s.ist||'Mutfak')))); }
 function mutfakHtml(){
   const L=mutAcik();
   if(mutSayac>=0 && L.length>mutSayac) bip(true);
