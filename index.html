@@ -288,12 +288,12 @@ function altSekme(liste,aktif,a){
 }
 
 function girisHtml(){
-  return `<p class="kucuk" style="text-align:center;margin:8px 0 0">Sürüm ${SURUM}</p><div class="izgara" style="grid-template-columns:1fr 1fr;margin-top:12px">
+  return `<div class="izgara" style="grid-template-columns:1fr 1fr;margin-top:20px">
   <button class="masa" data-a="giris" data-v="giris"><b>Giriş</b><small>Kullanıcı ve şifre</small></button>
   <button class="masa" data-a="giris" data-v="demo"><b>Demo</b><small>Hazır kullanıcı</small></button>
   <button class="masa" data-a="giris" data-v="yonetici"><b>Yönetici</b><small>Ayar paneli</small></button>
   <button class="masa" data-a="giris" data-v="yazici"><b>Yazıcı</b><small>Wi-Fi yazıcı IP</small></button>
-  </div>`;
+  </div><p class="kucuk" style="text-align:center;margin:24px 0 8px">Sürüm ${SURUM}</p>`;
 }
 
 // Uyarıları tarayıcının kendi penceresi yerine uygulamanın kendi penceresinde göster
