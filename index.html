@@ -127,7 +127,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-12';
+const SURUM='2026.12.22-13';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -332,6 +332,7 @@ function satirlarHtml(kalemler,px){
   }).join('');
 }
 let mutSecili=null;
+function mutAcik(){ return (db.siparisler||[]).filter(s=>!s.hazir); }
 function mutfakHtml(){
   const L=mutAcik();
   if(mutSayac>=0 && L.length>mutSayac) bip(true);
