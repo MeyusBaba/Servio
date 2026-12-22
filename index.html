@@ -25,6 +25,8 @@ main input,main select,main textarea{width:100%;min-height:44px;font-size:16px;p
 .tabs button:last-child{border-right:0}
 .tabs button.aktif{background:#ffe3ec;font-weight:700}
 .izgara{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kareler{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kare{aspect-ratio:1;border:2px solid var(--mavi);border-radius:12px;background:#fff;color:#111;padding:4px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;word-break:break-word;cursor:pointer}
 .arti,.masa,.dugme{border:2px solid var(--mavi);border-radius:12px;background:#fff;padding:12px 6px;font-size:16px;cursor:pointer;min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .arti{border-color:var(--yesil);color:var(--yesil);font-size:34px}
 .masa b{font-size:22px}
@@ -186,7 +188,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-46';
+const SURUM='2026.12.22-47';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -582,7 +584,7 @@ function katHtml(){
   let h=`<div class="bolum">${esc(sek[1])} ${acik?'· Masa '+esc(acik):'· masa açık değil'}</div>`;
   if(!kat){
     const kl=db.kategoriler.filter(k=>k.sekme===sekme);
-    h+=`<div class="liste">${kl.map(k=>`<button data-a="kat-ac" data-v="${esc(k.id)}">${esc(k.ad)}</button>`).join('')||'<p class="bos">Bu sekmede kategori yok. Yönetici panelinden ekle.</p>'}</div>`;
+    h+=`<div class="kareler">${kl.map(k=>`<button class="kare" data-a="kat-ac" data-v="${esc(k.id)}">${esc(k.ad)}</button>`).join('')||'<p class="bos">Bu sekmede kategori yok. Yönetici panelinden ekle.</p>'}</div>`;
   } else {
     const c=db.kategoriler.find(x=>x.id===kat);
     h+=`<button class="dugme" style="width:100%;min-height:44px;margin-bottom:6px" data-a="kat-geri">← ${esc(c?c.ad:'')}</button>`;
