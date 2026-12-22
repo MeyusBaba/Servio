@@ -182,7 +182,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-25';
+const SURUM='2026.12.22-26';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -359,12 +359,14 @@ function modal(baslik,govde,dugmeler,liste){
 let mnuSayfa=false;
 let araSayfa=false;
 let ekranGiris=false; // oturum açık kalır; bu bayrak giriş ekranını gösterir
+let mutfakModu=false; // giriş ekranındaki "Sipariş ekranı": giriş yapmadan mutfak siparişlerini gösterir
 function ciz(){
   let body='', alt='';
   if(!acik){ sekme='ana'; araSayfa=false; }
   hazirBildir();
   cagriBildir();
-  if(!U||ekranGiris) body=girisHtml();
+  if(mutfakModu) body=mutfakHtml();
+  else if(!U||ekranGiris) body=girisHtml();
   else if(U.admin) body=adminHtml();
   else if(U.rol==='mutfak') body=mutfakHtml();
   else if(araSayfa&&acik) body=araSayfaHtml();
@@ -372,9 +374,9 @@ function ciz(){
   else if(sekme!=='ana') body=katHtml();
   else if(acik){ const p=masaHtml().split('<!--ALT-->'); body=p[0]; alt=(p[1]||'')+aramaHtml(); }
   else body=masalarHtml();
-  let h=`<header><div class="solust">${U&&!ekranGiris?'<button class="geri" data-a="geri">↩</button>':''}<button class="dil" data-a="dil" title="Dil">🌐</button></div><div class="baslik">${esc(db.ayar.restoran.toUpperCase())}<small>${esc(db.ayar.alt)}</small></div>${U&&!ekranGiris?'<button class="menu" data-a="menu">⋮</button>':`<button class="guncelle" data-a="guncelle" title="Güncelle">⟳${(yeniSurum&&yeniSurum!==SURUM)?'<span class="nokta"></span>':''}</button>`}</header><main>${body}</main>`;
+  let h=`<header><div class="solust">${(U&&!ekranGiris)||mutfakModu?'<button class="geri" data-a="geri">↩</button>':''}<button class="dil" data-a="dil" title="Dil">🌐</button></div><div class="baslik">${esc(db.ayar.restoran.toUpperCase())}<small>${esc(db.ayar.alt)}</small></div>${U&&!ekranGiris?'<button class="menu" data-a="menu">⋮</button>':`<button class="guncelle" data-a="guncelle" title="Güncelle">⟳${(yeniSurum&&yeniSurum!==SURUM)?'<span class="nokta"></span>':''}</button>`}</header><main>${body}</main>`;
   if(alt) h+=`<div class="altarama">${alt}</div>`;
-  if(U&&!ekranGiris&&(U.admin||(acik&&!mnuSayfa&&!araSayfa))) h+= U.admin ? altSekme(ADMIN_SEKMELER,aSekme,'asekme') : altSekme(SEKMELER,sekme,'sekme');
+  if(U&&!ekranGiris&&!mutfakModu&&(U.admin||(acik&&!mnuSayfa&&!araSayfa))) h+= U.admin ? altSekme(ADMIN_SEKMELER,aSekme,'asekme') : altSekme(SEKMELER,sekme,'sekme');
   $('#app').innerHTML=h;
   if(DIL!=='tr') cevir($('#app'));
 }
@@ -494,6 +496,7 @@ function girisHtml(){
   return `<div class="izgara" style="grid-template-columns:1fr 1fr;margin-top:20px">
   ${ilk}
   ${demo}
+  <button class="masa" data-a="giris" data-v="siparis"><b>Sipariş ekranı</b><small>Mutfak siparişleri</small></button>
   <button class="masa" data-a="giris" data-v="yonetici"><b>Yönetici</b><small>Ayar paneli</small></button>
   <button class="masa" data-a="giris" data-v="yazici"><b>Yazıcı</b><small>Wi-Fi yazıcı IP</small></button>
   </div>${kes}<p class="kucuk" style="text-align:center;margin:24px 0 8px">Sürüm ${SURUM}</p>`;
@@ -735,6 +738,7 @@ function mnuCalistir(v){
   ciz();
 }
 function geri(){
+  if(mutfakModu){ mutfakModu=false; if(!(U&&U.rol==='mutfak')) ekranAcikAyarla(false); ciz(); return; }
   if(araSayfa){ araSayfa=false; ciz(); return; }
   if(mnuSayfa){ mnuSayfa=false; ciz(); return; }
   if(U.admin){ cikis(); return; }
@@ -744,10 +748,11 @@ function geri(){
   ekranGiris=true; ciz();
 }
 function ekranAcikAyarla(a){ try{ if(window.ServioAndroid) ServioAndroid.ekranAcik(!!a); }catch(e){} }
-function oturumAc(u){ U=u; ekranGiris=false; acik=null; mod=null; sel={}; sekme='ana'; kat=null; mutSayac=-1; if(u.rol==='mutfak'){ ekranAcikTut(); ekranAcikAyarla(true); } else ekranAcikAyarla(false); ciz(); }
+function oturumAc(u){ U=u; ekranGiris=false; mutfakModu=false; acik=null; mod=null; sel={}; sekme='ana'; kat=null; mutSayac=-1; if(u.rol==='mutfak'){ ekranAcikTut(); ekranAcikAyarla(true); } else ekranAcikAyarla(false); ciz(); }
 
 function girisEylem(v){
   if(v==='don'){ ekranGiris=false; ciz(); return; }
+  if(v==='siparis'){ mutfakModu=true; ekranAcikTut(); ekranAcikAyarla(true); ciz(); return; }
   if(v==='kes'){ try{ localStorage.removeItem('servio_son'); }catch(e){} cikis(); return; }
   if(v==='son'){ const s=sonGiris(); if(s) girisDene(s.rk,s.no,s.pin,false); return; }
   if(v==='giris'){
