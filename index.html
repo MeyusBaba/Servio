@@ -186,7 +186,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-44';
+const SURUM='2026.12.22-45';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -371,7 +371,6 @@ function modal(baslik,govde,dugmeler,liste){
     const d=dugmeler[+b.dataset.i];
     if(!d.f || d.f(bg.querySelector('.govde'))!==false) bg.remove();
   });
-  const ilk=bg.querySelector('input,textarea'); if(ilk) setTimeout(()=>ilk.focus(),30);
   return bg;
 }
 
@@ -675,7 +674,6 @@ function dilSec(k){
 function araAc(){
   if(!acik){ alert('Önce masa aç'); return; }
   araSayfa=true; mnuSayfa=false; ciz();
-  setTimeout(()=>{ const q=$('#q'); if(q) q.focus(); },30);
 }
 function araListe(s){
   s=(s||'').trim().toLocaleLowerCase('tr');
@@ -1037,7 +1035,7 @@ function eylem(a,v,el){
     case 'kat-ac': kat=v; ciz(); return;
     case 'kat-geri': kat=null; ciz(); return;
     case 'urun-ekle': araSayfa=false; urunEkle(v); return;
-    case 'ara-temizle': { const q=$('#q'); if(q){ q.value=''; q.focus(); } const o=$('#sonuc'); if(o) o.innerHTML=araSonucHtml(''); return; }
+    case 'ara-temizle': { const q=$('#q'); if(q){ q.value=''; } const o=$('#sonuc'); if(o) o.innerHTML=araSonucHtml(''); return; }
     case 'kod-ekle': kodEkle(); return;
     case 'ara-ac': araAc(); return;
     case 'dil': dilAc(); return;
