@@ -186,7 +186,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-43';
+const SURUM='2026.12.22-44';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -588,7 +588,7 @@ function katHtml(){
     const c=db.kategoriler.find(x=>x.id===kat);
     h+=`<button class="dugme" style="width:100%;min-height:44px;margin-bottom:6px" data-a="kat-geri">← ${esc(c?c.ad:'')}</button>`;
     h+=db.urunler.filter(u=>u.kat===kat).map(u=>{
-      const q=acik&&db.masalar[acik]?db.masalar[acik].kalemler.filter(x=>x.kod===u.kod).reduce((s,x)=>s+x.adet,0):0;
+      const q=acik&&db.masalar[acik]?db.masalar[acik].kalemler.filter(x=>x.kod===u.kod).reduce((s,x)=>s+Math.max(0,x.adet-(x.gon||0)),0):0; // sadece gönderilmemiş (yeni) adet
       return `<div class="satir"><button class="adet" data-a="kod-eksi" data-v="${esc(u.kod)}">${q}</button><button class="ad" data-a="urun-ekle" data-v="${esc(u.kod)}"><span>${esc(u.ad)} <span class="kucuk">kod ${esc(u.kod)}</span></span><span class="f">${TL(u.fiyat)}</span></button></div>`;
     }).join('')||'<p class="bos">Ürün yok.</p>';
   }
