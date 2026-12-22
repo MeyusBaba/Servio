@@ -126,7 +126,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-7';
+const SURUM='2026.12.22-8';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -300,8 +300,10 @@ let mnuSayfa=false;
 function ciz(){
   let body='', alt='';
   if(!acik) sekme='ana';
+  hazirBildir();
   if(!U) body=girisHtml();
   else if(U.admin) body=adminHtml();
+  else if(U.rol==='mutfak') body=mutfakHtml();
   else if(mnuSayfa&&acik) body=menuSayfaHtml();
   else if(sekme!=='ana') body=katHtml();
   else if(acik){ const p=masaHtml().split('<!--ALT-->'); body=p[0]; alt=(p[1]||'')+aramaHtml(); }
@@ -311,6 +313,54 @@ function ciz(){
   if(U&&(U.admin||(acik&&!mnuSayfa))) h+= U.admin ? altSekme(ADMIN_SEKMELER,aSekme,'asekme') : altSekme(SEKMELER,sekme,'sekme');
   $('#app').innerHTML=h;
 }
+// Mutfak / yazıcı ekranı
+let mutSayac=-1, wakeKilit=null;
+function mutfakHtml(){
+  const L=(db.siparisler||[]).filter(s=>!s.hazir);
+  if(mutSayac>=0 && L.length>mutSayac) bip(true);
+  mutSayac=L.length;
+  let h=`<div class="bolum">Mutfak · Bekleyen siparişler (${L.length})</div>`;
+  if(!L.length) return h+'<p class="bos">Bekleyen sipariş yok.</p>';
+  L.forEach(s=>{
+    const saat=new Date(s.zaman).toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});
+    h+=`<div style="border:2px solid var(--sari);border-radius:10px;padding:10px;margin-bottom:10px;background:#fffbe0;color:#222">`
+      +`<div style="font-weight:800;font-size:18px">Masa ${esc(s.masa)} <span style="font-size:13px;font-weight:600">· ${esc(s.kisi)} · ${saat}</span></div>`
+      +s.kalemler.map(k=>`<div style="font-size:17px;margin:4px 0">${k.adet} × ${esc(k.ad)}${k.not?`<br><i style="color:#B26A00;font-weight:700">${esc(k.not)}</i>`:''}</div>`).join('')
+      +`<div style="margin-top:8px"><button class="ok" style="min-height:52px;width:100%;font-size:18px" data-a="mut-hazir" data-v="${esc(s.id)}">Hazır</button></div></div>`;
+  });
+  return h;
+}
+// Yeni sipariş sesi (iki ton) ve üstte bildirim
+function bip(banner,metin){
+  try{
+    const c=window.__ac;
+    if(c){ const t=c.currentTime; [880,1320].forEach((f,i)=>{ const o=c.createOscillator(), g=c.createGain(); o.frequency.value=f; g.gain.setValueAtTime(0.25,t+i*0.18); g.gain.exponentialRampToValueAtTime(0.01,t+i*0.18+0.25); o.connect(g); g.connect(c.destination); o.start(t+i*0.18); o.stop(t+i*0.18+0.3); }); }
+  }catch(e){}
+  if(banner){
+    let b=document.getElementById('yenisip');
+    if(!b){ b=document.createElement('div'); b.id='yenisip'; b.style.cssText='position:fixed;top:0;left:0;right:0;background:#E53935;color:#fff;text-align:center;font-weight:800;padding:14px;z-index:99;font-size:18px'; document.body.appendChild(b); }
+    b.textContent=metin||'🔔 Yeni sipariş geldi'; b.style.display='block';
+    clearTimeout(window.__yb); window.__yb=setTimeout(()=>{ b.style.display='none'; },5000);
+  }
+}
+// Garson: kendi siparişi hazır olunca titreşim + ses + üstte bildirim
+function hazirBildir(){
+  if(!U||U.admin||U.rol==='mutfak') return;
+  let son=0;
+  try{ son=+localStorage.getItem('servio_hazir_son')||0; if(!son){ son=Date.now(); localStorage.setItem('servio_hazir_son',String(son)); } }catch(e){}
+  const yeni=(db.siparisler||[]).filter(s=>s.hazir && s.garson===U.no && (s.hazirZaman||0)>son);
+  if(!yeni.length) return;
+  try{ localStorage.setItem('servio_hazir_son',String(Math.max(...yeni.map(s=>s.hazirZaman)))); }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate([400,200,400,200,400]); }catch(e){}
+  bip(true, '✅ Masa '+yeni.map(s=>s.masa).join(', ')+' hazır');
+}
+// Ses için ilk dokunuşta ses motorunu aç (tarayıcı kuralı)
+document.addEventListener('click',()=>{ try{ window.__ac=window.__ac||new (window.AudioContext||window.webkitAudioContext)(); if(window.__ac.state==='suspended') window.__ac.resume(); }catch(e){} });
+// Mutfak ekranı açık kalsın (ekran kararmasın)
+async function ekranAcikTut(){
+  try{ if('wakeLock' in navigator && !wakeKilit){ wakeKilit=await navigator.wakeLock.request('screen'); wakeKilit.addEventListener('release',()=>{ wakeKilit=null; }); } }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && U && U.rol==='mutfak') ekranAcikTut(); });
 function altSekme(liste,aktif,a){
   return `<nav class="tabs">${liste.map(([k,ad])=>`<button class="${aktif===k?'aktif':''}" data-a="${a}" data-v="${k}">${ad}</button>`).join('')}</nav>`;
 }
@@ -432,6 +482,8 @@ function siparisGonder(){
   const m=db.masalar[acik];
   if(!m||!m.kalemler.length){ alert('Masa boş, gönderilecek ürün yok'); return; }
   m.gonderildi=Date.now();
+  const yeniKal=m.kalemler.map(k=>({ad:k.ad,adet:k.adet-(k.gon||0),not:k.not||''})).filter(k=>k.adet>0);
+  if(yeniKal.length){ db.siparisler=db.siparisler||[]; db.siparisler.push({id:newLid(),zaman:Date.now(),masa:acik,kisi:U.ad||U.no,garson:U.no,kalemler:yeniKal,hazir:false}); if(db.siparisler.length>300) db.siparisler=db.siparisler.slice(-300); }
   m.kalemler.forEach(k=>{ k.gon=k.adet; k.ek=false; });
   kaydet();
   acik=null; mod=null; sel={}; kat=null; sekme='ana';
@@ -539,7 +591,7 @@ function geri(){
   if(sekme!=='ana'){ sekme='ana'; kat=null; ciz(); return; }
   cikis();
 }
-function oturumAc(u){ U=u; acik=null; mod=null; sel={}; sekme='ana'; kat=null; ciz(); }
+function oturumAc(u){ U=u; acik=null; mod=null; sel={}; sekme='ana'; kat=null; mutSayac=-1; if(u.rol==='mutfak') ekranAcikTut(); ciz(); }
 
 function girisEylem(v){
   if(v==='giris'){
@@ -684,7 +736,7 @@ function adminEylem(a,v,el){
 }
 function kulForm(u){
   const yeni=!u;
-  const rol=`<label>Rol<select id="rol"><option value="garson" ${u&&u.rol==='garson'?'selected':''}>Garson</option><option value="şef" ${u&&u.rol==='şef'?'selected':''}>Şef</option></select></label>`;
+  const rol=`<label>Rol<select id="rol"><option value="garson" ${u&&u.rol==='garson'?'selected':''}>Garson</option><option value="şef" ${u&&u.rol==='şef'?'selected':''}>Şef</option><option value="mutfak" ${u&&u.rol==='mutfak'?'selected':''}>Mutfak (yazıcı ekranı)</option></select></label>`;
   const dugmeler=[{ad:'Kaydet',cls:'ok',f:r=>{
       const no=r.querySelector('#no').value.trim(), ad=r.querySelector('#ad').value.trim(), pin=r.querySelector('#pin').value.trim(), rl=r.querySelector('#rol').value;
       if(!no||!ad){ alert('No ve ad gir'); return false; }
@@ -737,6 +789,7 @@ function eylem(a,v,el){
     case 'geri': geri(); return;
     case 'menu': menuAc(); return;
     case 'sekme': sekme=v; kat=null; mod=null; sel={}; ciz(); return;
+    case 'mut-hazir': { const x=(db.siparisler||[]).find(y=>y.id===v); if(x){ x.hazir=true; x.hazirZaman=Date.now(); kaydet(); } ciz(); return; }
     case 'masa-sor': masaSor(); return;
     case 'masa-ac': masaAc(v); return;
     case 'kat-ac': kat=v; ciz(); return;
