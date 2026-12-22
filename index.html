@@ -17,6 +17,8 @@ header .baslik{flex:1;text-align:center;font-weight:800;letter-spacing:3px;font-
 header .baslik small{display:block;font-size:10px;letter-spacing:1px;font-weight:400}
 main{flex:1;min-height:0;padding:10px 10px 6px;overflow:auto}
 main input,main select,main textarea{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border:1px solid #bbb;border-radius:8px;margin:4px 0}
+.guncelle{position:relative}
+.nokta{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#E53935;box-shadow:0 0 0 2px #fff}
 .tabs{position:sticky;bottom:0;display:flex;background:#fff;border-top:3px solid var(--kirmizi);z-index:4}
 .tabs button{flex:1;padding:16px 2px;border:0;border-right:1px solid #f5c;background:#fff;cursor:pointer;font-size:13.5px;color:#333}
 .tabs button:last-child{border-right:0}
@@ -154,6 +156,18 @@ function kaydet(){
 }
 let hataZaman=0;
 function sunucuHata(){ if(Date.now()-hataZaman>30000){ hataZaman=Date.now(); alert('Sunucuya kaydedilemedi. Bu kayıt diğer cihazlarda görünmez. İnternet bağlantısını kontrol et.'); } }
+let yeniSurum=null;
+// Sunucudaki sürümü arka planda kontrol eder; yeni sürüm varsa ⟳'nin üstünde kırmızı nokta çıkar
+async function surumKontrolEt(){
+  try{
+    const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});
+    const m=(await r.text()).match(/const SURUM='([^']+)'/);
+    const eski=yeniSurum; yeniSurum=m?m[1]:null;
+    if(yeniSurum!==eski && !U) ciz();
+  }catch(e){}
+}
+setInterval(()=>{ if(!U) surumKontrolEt(); },60000);
+setTimeout(surumKontrolEt,1500);
 // ⟳: sunucudaki sürümü kontrol eder. Aynıysa "Güncelsiniz", farklıysa "Yeni güncelleme mevcut" penceresi açar.
 async function guncelleKontrol(){
   const yenile=()=>location.replace(location.pathname+'?v='+Date.now());
@@ -292,7 +306,7 @@ function ciz(){
   else if(sekme!=='ana') body=katHtml();
   else if(acik){ const p=masaHtml().split('<!--ALT-->'); body=p[0]; alt=(p[1]||'')+aramaHtml(); }
   else body=masalarHtml();
-  let h=`<header>${U?'<button class="geri" data-a="geri">↩</button>':'<span style="min-width:44px"></span>'}<div class="baslik">${esc(db.ayar.restoran.toUpperCase())}<small>${esc(db.ayar.alt)}</small></div>${U?'<button class="menu" data-a="menu">⋮</button>':'<button class="guncelle" data-a="guncelle" title="Güncelle">⟳</button>'}</header><main>${body}</main>`;
+  let h=`<header>${U?'<button class="geri" data-a="geri">↩</button>':'<span style="min-width:44px"></span>'}<div class="baslik">${esc(db.ayar.restoran.toUpperCase())}<small>${esc(db.ayar.alt)}</small></div>${U?'<button class="menu" data-a="menu">⋮</button>':`<button class="guncelle" data-a="guncelle" title="Güncelle">⟳${(yeniSurum&&yeniSurum!==SURUM)?'<span class="nokta"></span>':''}</button>`}</header><main>${body}</main>`;
   if(alt) h+=`<div class="altarama">${alt}</div>`;
   if(U&&(U.admin||(acik&&!mnuSayfa))) h+= U.admin ? altSekme(ADMIN_SEKMELER,aSekme,'asekme') : altSekme(SEKMELER,sekme,'sekme');
   $('#app').innerHTML=h;
