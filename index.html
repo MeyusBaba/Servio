@@ -100,6 +100,59 @@ const SB_URL='https://mioafxizqzfdaokmvhti.supabase.co', SB_KEY='sb_publishable_
 let RKOD=''; try{ RKOD=(localStorage.getItem('servio_restoran')||'').trim(); }catch(e){}
 let sonGun=null, bekleyen=0, yazKuyruk=Promise.resolve();
 const PALET=['#8E24AA','#9E9E9E','#F57C00','#2E7D32','#D81B60','#00897B'];
+// Arayüz çevirisi: yalnızca ekrandaki sabit yazılar. Ürün ve kategori adları olduğu gibi kalır.
+var DIL=(()=>{ try{ return localStorage.getItem('servio_dil')||'tr'; }catch(e){ return 'tr'; } })();
+const CEVIR={
+  de:{'Tamam':'OK','İptal':'Abbrechen','Kapat':'Schließen','Evet':'Ja','Hayır':'Nein','Onayla':'Bestätigen','Gönder':'Senden','Kaydet':'Speichern','Sil':'Löschen','Ekle':'Hinzufügen','Çıkış':'Abmelden','Güncelle':'Aktualisieren','Vazgeç':'Abbrechen',
+    'Ana sayfa':'Startseite','Menüler':'Menüs','İçecekler':'Getränke','Tatlılar':'Desserts','Diğer':'Sonstiges','Kullanıcılar':'Benutzer','Yetkiler':'Rechte','Ayarlar':'Einstellungen','Günlük':'Tagesbericht',
+    'Masalara dön':'Zurück zu Tischen','Giriş yap':'Anmelden','Giriş':'Anmeldung','Kullanıcı ve şifre':'Benutzer und Passwort','Bağlantıyı kes':'Verbindung trennen','Demo':'Demo','Hazır kullanıcı':'Testbenutzer','Yönetici':'Verwaltung','Ayar paneli':'Einstellungen','Yazıcı':'Drucker','Wi-Fi yazıcı IP':'WLAN-Drucker-IP',
+    'Restoran kodu':'Restaurantcode','Kullanıcı no':'Benutzernummer','Şifre':'Passwort','Şifre (4 rakam)':'Passwort (4 Ziffern)','Yönetici no':'Verwalter-Nr.','Yazıcı IP adresi':'Drucker-IP-Adresse','Kod gücü':'Codestärke','Şifre gücü':'Passwortstärke',
+    'Zayıf':'Schwach','Orta':'Mittel','Güçlü':'Stark','İyi':'Gut','Eksik':'Fehlt',
+    'Masa numarası':'Tischnummer','Masa no':'Tischnr.','Hedef masa no':'Ziel-Tischnr.','Masa transferi':'Tischumzug','Masa iptali':'Tisch stornieren','Masadan çık':'Vom Tisch gehen','Masayı böl':'Tisch teilen','Kart (tümü)':'Karte (alle)','Nakit (tümü)':'Bar (alle)','Kart':'Karte','Nakit':'Bar','Gutschein':'Gutschein',
+    'Seçileni Kart':'Auswahl Karte','Seçileni Nakit':'Auswahl Bar','Seçileni gönder':'Auswahl senden','Tümünü gönder':'Alles senden','Seçileni iptal et':'Auswahl stornieren','Tümünü iptal et':'Alles stornieren','Seçileni Gutschein':'Auswahl Gutschein','Tümünü Gutschein':'Alles Gutschein',
+    'Açık masa yok. + ile masa aç.':'Keine offenen Tische. Mit + einen Tisch öffnen.','Ürün yok.':'Keine Produkte.','Bulunamadı':'Nicht gefunden','Bekleyen sipariş yok.':'Keine offenen Bestellungen.','Hazır':'Fertig','← Listeye dön':'← Zurück zur Liste','🔔 Garsonu çağır':'🔔 Kellner rufen',
+    'Ürün ara':'Produkt suchen','Ürün adı veya kod':'Produktname oder Code','Temizle':'Leeren','Bahşiş (isteğe bağlı)':'Trinkgeld (optional)','Tutar:':'Betrag:','Ürün düzenle':'Produkt bearbeiten','Adet':'Menge','Not':'Notiz','Önce ürün seç':'Zuerst Produkt wählen','Masa boş':'Tisch ist leer',
+    'Ürün adı':'Produktname','Kod (boşsa otomatik)':'Code (automatisch, wenn leer)','Fiyat (€)':'Preis (€)','Yeni ürün':'Neues Produkt','Yeni kategori':'Neue Kategorie','Kategori adı':'Kategoriename','Kategoriyi sil':'Kategorie löschen','Kategori yok':'Keine Kategorie',
+    'Kart ödeme':'Kartenzahlung','Nakit ödeme':'Barzahlung','Gutschein ödeme':'Gutschein-Zahlung','Yeni kullanıcı':'Neuer Benutzer','Kullanıcı düzenle':'Benutzer bearbeiten','Ad':'Name','Rol':'Rolle','Garson':'Kellner','Şef':'Küchenchef','Mutfak (yazıcı ekranı)':'Küche (Druckerbildschirm)',
+    'Garsonu çağır':'Kellner rufen','Menü':'Menü','İşlem seç':'Aktion wählen','Güncelleme':'Aktualisierung','Servio':'Servio',
+    'Restoran adı (fiş üstü)':'Restaurantname (auf Beleg)','Alt yazı':'Untertitel','Yazıcı IP':'Drucker-IP','Restoran kodunu değiştir':'Restaurantcode ändern','Kodu değiştir':'Code ändern','Özet':'Übersicht','Toplam ciro':'Gesamtumsatz','Nakit':'Bar','Bahşiş':'Trinkgeld','İptal tutarı':'Stornobetrag','İptal sayısı':'Anzahl Stornierungen','Transfer sayısı':'Anzahl Umzüge',
+    'Ürün adetleri':'Produktmengen','Henüz satış yok':'Noch keine Verkäufe','Personel (ödeme tutarı)':'Personal (Zahlungsbetrag)','Yok':'Keine','Saatlik satış':'Stündlicher Umsatz','Transferler':'Umzüge','İptaller':'Stornierungen','Günü kapat (arşive al)':'Tag abschließen (archivieren)',
+    'Bu masa zaten mevcut':'Dieser Tisch ist bereits belegt','Geçerli bir masa no gir':'Gültige Tischnummer eingeben','Kayıt yapılamadı':'Speichern nicht möglich','Hatalı giriş':'Falsche Anmeldung','Kaydedildi':'Gespeichert','Ad gir':'Name eingeben','Bu no yönetici için ayrılmış':'Diese Nummer ist für die Verwaltung reserviert','Bu kullanıcı no zaten var':'Diese Benutzernummer gibt es bereits','Bu kullanıcının açık masası var':'Dieser Benutzer hat einen offenen Tisch','Bu işlem için yetkin yok':'Dafür hast du keine Berechtigung','Kullanıcı no veya şifre hatalı':'Benutzernummer oder Passwort falsch','Bu restoran kodu bulunamadı.':'Dieser Restaurantcode wurde nicht gefunden.','Çağrılacak kullanıcı yok':'Kein Benutzer zum Rufen','Çağrı gönderildi':'Ruf gesendet','Bu kod bulunamadı':'Dieser Code wurde nicht gefunden','Gönderilmiş ürün azaltılamaz':'Gesendetes Produkt kann nicht verringert werden','Geçerli adet gir':'Gültige Menge eingeben','Kategori silinsin mi?':'Kategorie löschen?','Ürün silinsin mi?':'Produkt löschen?','Günü kapatıp kayıtları arşive almak istiyor musun?':'Tag abschließen und Daten archivieren?','Masa zaten mevcut':'Tisch bereits belegt','Önce kategorideki ürünleri sil':'Zuerst die Produkte der Kategorie löschen','Önce masa aç':'Zuerst Tisch öffnen','Menü':'Menü','Ürün ekle':'Produkt hinzufügen','Kalan':'Verbleibend','Seçilen':'Ausgewählt'},
+  en:{'Tamam':'OK','İptal':'Cancel','Kapat':'Close','Evet':'Yes','Hayır':'No','Onayla':'Confirm','Gönder':'Send','Kaydet':'Save','Sil':'Delete','Ekle':'Add','Çıkış':'Log out','Güncelle':'Update','Vazgeç':'Cancel',
+    'Ana sayfa':'Home','Menüler':'Menus','İçecekler':'Drinks','Tatlılar':'Desserts','Diğer':'Other','Kullanıcılar':'Users','Yetkiler':'Permissions','Ayarlar':'Settings','Günlük':'Daily report',
+    'Masalara dön':'Back to tables','Giriş yap':'Log in','Giriş':'Login','Kullanıcı ve şifre':'User and password','Bağlantıyı kes':'Disconnect','Demo':'Demo','Hazır kullanıcı':'Sample user','Yönetici':'Admin','Ayar paneli':'Settings','Yazıcı':'Printer','Wi-Fi yazıcı IP':'Wi-Fi printer IP',
+    'Restoran kodu':'Restaurant code','Kullanıcı no':'User no.','Şifre':'Password','Şifre (4 rakam)':'Password (4 digits)','Yönetici no':'Admin no.','Yazıcı IP adresi':'Printer IP address','Kod gücü':'Code strength','Şifre gücü':'Password strength',
+    'Zayıf':'Weak','Orta':'Medium','Güçlü':'Strong','İyi':'Good','Eksik':'Missing',
+    'Masa numarası':'Table number','Masa no':'Table no.','Hedef masa no':'Target table no.','Masa transferi':'Table transfer','Masa iptali':'Cancel table','Masadan çık':'Leave table','Masayı böl':'Split table','Kart (tümü)':'Card (all)','Nakit (tümü)':'Cash (all)','Kart':'Card','Nakit':'Cash','Gutschein':'Gutschein',
+    'Seçileni Kart':'Selected: card','Seçileni Nakit':'Selected: cash','Seçileni gönder':'Send selected','Tümünü gönder':'Send all','Seçileni iptal et':'Cancel selected','Tümünü iptal et':'Cancel all','Seçileni Gutschein':'Selected: Gutschein','Tümünü Gutschein':'All: Gutschein',
+    'Açık masa yok. + ile masa aç.':'No open tables. Open one with +.','Ürün yok.':'No products.','Bulunamadı':'Not found','Bekleyen sipariş yok.':'No pending orders.','Hazır':'Ready','← Listeye dön':'← Back to list','🔔 Garsonu çağır':'🔔 Call waiter',
+    'Ürün ara':'Search product','Ürün adı veya kod':'Product name or code','Temizle':'Clear','Bahşiş (isteğe bağlı)':'Tip (optional)','Tutar:':'Amount:','Ürün düzenle':'Edit product','Adet':'Qty','Not':'Note','Önce ürün seç':'Select a product first','Masa boş':'Table is empty',
+    'Ürün adı':'Product name','Kod (boşsa otomatik)':'Code (auto if empty)','Fiyat (€)':'Price (€)','Yeni ürün':'New product','Yeni kategori':'New category','Kategori adı':'Category name','Kategoriyi sil':'Delete category','Kategori yok':'No category',
+    'Kart ödeme':'Card payment','Nakit ödeme':'Cash payment','Gutschein ödeme':'Gutschein payment','Yeni kullanıcı':'New user','Kullanıcı düzenle':'Edit user','Ad':'Name','Rol':'Role','Garson':'Waiter','Şef':'Chef','Mutfak (yazıcı ekranı)':'Kitchen (printer screen)',
+    'Garsonu çağır':'Call waiter','Menü':'Menu','İşlem seç':'Choose action','Güncelleme':'Update','Servio':'Servio',
+    'Restoran adı (fiş üstü)':'Restaurant name (on receipt)','Alt yazı':'Subtitle','Yazıcı IP':'Printer IP','Restoran kodunu değiştir':'Change restaurant code','Kodu değiştir':'Change code','Özet':'Summary','Toplam ciro':'Total revenue','Nakit':'Cash','Bahşiş':'Tips','İptal tutarı':'Cancelled amount','İptal sayısı':'Cancellations','Transfer sayısı':'Transfers',
+    'Ürün adetleri':'Product quantities','Henüz satış yok':'No sales yet','Personel (ödeme tutarı)':'Staff (payment amount)','Yok':'None','Saatlik satış':'Hourly sales','Transferler':'Transfers','İptaller':'Cancellations','Günü kapat (arşive al)':'Close day (archive)',
+    'Bu masa zaten mevcut':'This table is already open','Geçerli bir masa no gir':'Enter a valid table number','Kayıt yapılamadı':'Could not save','Hatalı giriş':'Wrong login','Kaydedildi':'Saved','Ad gir':'Enter a name','Bu no yönetici için ayrılmış':'This number is reserved for admin','Bu kullanıcı no zaten var':'This user number already exists','Bu kullanıcının açık masası var':'This user has an open table','Bu işlem için yetkin yok':'You are not allowed to do this','Kullanıcı no veya şifre hatalı':'Wrong user number or password','Bu restoran kodu bulunamadı.':'This restaurant code was not found.','Çağrılacak kullanıcı yok':'No user to call','Çağrı gönderildi':'Call sent','Bu kod bulunamadı':'This code was not found','Gönderilmiş ürün azaltılamaz':'A sent product cannot be reduced','Geçerli adet gir':'Enter a valid quantity','Kategori silinsin mi?':'Delete category?','Ürün silinsin mi?':'Delete product?','Günü kapatıp kayıtları arşive almak istiyor musun?':'Close the day and archive the records?','Masa zaten mevcut':'Table already open','Önce kategorideki ürünleri sil':'Delete the products in the category first','Önce masa aç':'Open a table first','Ürün ekle':'Add product','Kalan':'Remaining','Seçilen':'Selected'}
+};
+const CEVIR_RX={
+  de:[[/^Sürüm (.*)$/,'Version $1'],[/^Toplam (.*)$/,'Gesamt $1'],[/^Kalan (.*)$/,'Verbleibend $1'],[/^Seçilen (.*)$/,'Ausgewählt $1'],[/^Masa (.+?) · Ürün ara$/,'Tisch $1 · Produkt suchen'],[/^Mutfak · Bekleyen siparişler \((\d+)\)$/,'Küche · Offene Bestellungen ($1)'],[/^Masa (.+?) · (.+)$/,'Tisch $1 · $2'],[/^(\d+) ürün$/,'$1 Produkte'],[/^Masa (\S+)$/,'Tisch $1']],
+  en:[[/^Sürüm (.*)$/,'Version $1'],[/^Toplam (.*)$/,'Total $1'],[/^Kalan (.*)$/,'Remaining $1'],[/^Seçilen (.*)$/,'Selected $1'],[/^Masa (.+?) · Ürün ara$/,'Table $1 · Search product'],[/^Mutfak · Bekleyen siparişler \((\d+)\)$/,'Kitchen · Open orders ($1)'],[/^Masa (.+?) · (.+)$/,'Table $1 · $2'],[/^(\d+) ürün$/,'$1 products'],[/^Masa (\S+)$/,'Table $1']]
+};
+// Verilen kök içindeki sabit yazıları seçilen dile çevirir
+function cevir(kok){
+  const d=CEVIR[DIL]; if(!d||!kok) return;
+  const rx=CEVIR_RX[DIL]||[];
+  const w=document.createTreeWalker(kok,NodeFilter.SHOW_TEXT);
+  let n; while((n=w.nextNode())){
+    const t=n.nodeValue.trim(); if(!t) continue;
+    let r=d[t];
+    if(r===undefined){ for(const [re,to] of rx){ if(re.test(t)){ r=t.replace(re,to); break; } } }
+    if(r!==undefined) n.nodeValue=n.nodeValue.replace(t,r);
+  }
+  kok.querySelectorAll('[placeholder],[title]').forEach(el=>{
+    ['placeholder','title'].forEach(a=>{ const p=el.getAttribute(a); if(p&&d[p]) el.setAttribute(a,d[p]); });
+  });
+}
 const SEKMELER=[['ana','Ana sayfa'],['menu','Menüler'],['icecek','İçecekler'],['tatli','Tatlılar'],['diger','Diğer']];
 const ADMIN_SEKMELER=[['menu','Menüler'],['kul','Kullanıcılar'],['yetki','Yetkiler'],['yazici','Ayarlar'],['gunluk','Günlük']];
 
@@ -129,7 +182,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-23';
+const SURUM='2026.12.22-24';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -291,6 +344,7 @@ function modal(baslik,govde,dugmeler,liste){
   const bg=document.createElement('div'); bg.className='bg';
   bg.innerHTML=`<div class="kutu${liste?' liste':''}"><h3>${esc(baslik)}</h3><div class="govde">${govde}</div><div class="alt">${dugmeler.map((d,i)=>`<button class="${d.cls||''}" data-i="${i}" ${d.dis?'disabled':''}>${esc(d.ad)}</button>`).join('')}</div></div>`;
   document.body.appendChild(bg);
+  if(DIL!=='tr') cevir(bg);
   bg.addEventListener('click',e=>{
     if(e.target===bg){ bg.remove(); return; }
     const b=e.target.closest('button[data-i]'); if(!b||b.disabled) return;
@@ -322,6 +376,7 @@ function ciz(){
   if(alt) h+=`<div class="altarama">${alt}</div>`;
   if(U&&!ekranGiris&&(U.admin||(acik&&!mnuSayfa&&!araSayfa))) h+= U.admin ? altSekme(ADMIN_SEKMELER,aSekme,'asekme') : altSekme(SEKMELER,sekme,'sekme');
   $('#app').innerHTML=h;
+  if(DIL!=='tr') cevir($('#app'));
 }
 // Sıralama grubu: ana yemekler (0), içecekler (1), tatlılar (2), diğer (3)
 const GRUP={menu:0,icecek:1,tatli:2,diger:3};
@@ -560,7 +615,6 @@ function siparisGonder(){
   ciz();
 }
 // Dil seçimi: küçük pencere, seçilen dil bu cihazda saklanır
-let DIL=(()=>{ try{ return localStorage.getItem('servio_dil')||'tr'; }catch(e){ return 'tr'; } })();
 const DIL_LISTE=[['tr','Türkçe'],['de','Deutsch'],['en','English']];
 function dilAc(){
   modal('Dil / Sprache / Language', '', [
