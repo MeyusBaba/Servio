@@ -182,7 +182,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-32';
+const SURUM='2026.12.22-33';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -399,8 +399,9 @@ function satirlarHtml(kalemler,px){
 let mutSecili=null;
 // İstasyonlar: her kategori bir istasyona gider; mutfak kullanıcısı kendi istasyonunun siparişlerini görür
 function istList(){ return db.istasyonlar||[]; }
-function katIst(c){ return (c&&c.ist) ? c.ist : 'Genel'; }
-function istasyonDegeri(kod){ const u=db.urunler.find(x=>x.kod===kod); return katIst(u&&db.kategoriler.find(c=>c.id===u.kat)); }
+// Bir kategorinin bağlı olduğu bölümler (birden fazla olabilir). Hiç seçilmemişse "Genel".
+function katIstler(c){ if(c&&Array.isArray(c.istler)&&c.istler.length) return c.istler; if(c&&c.ist) return [c.ist]; return ['Genel']; }
+function istasyonDegeri(kod){ const u=db.urunler.find(x=>x.kod===kod); return katIstler(u&&db.kategoriler.find(c=>c.id===u.kat)); }
 function mutIst(){ return (U&&U.rol==='mutfak'&&U.ist&&U.ist!=='Hepsi')?U.ist:null; }
 function mutAcik(){ const ist=mutIst(); return (db.siparisler||[]).filter(s=>!s.hazir && (!ist || (s.ist||'Mutfak')===ist)); }
 function mutfakHtml(){
@@ -615,10 +616,10 @@ function siparisGonder(){
   const m=db.masalar[acik];
   if(!m||!m.kalemler.length){ alert('Masa boş, gönderilecek ürün yok'); return; }
   m.gonderildi=Date.now();
-  const yeniKal=m.kalemler.map(k=>({ad:k.ad,adet:k.adet-(k.gon||0),not:k.not||'',grup:grupDegeri(k.kod),ist:istasyonDegeri(k.kod)})).filter(k=>k.adet>0);
-  // Siparişi istasyonlara böl: her istasyon kendi siparişini alır
+  const yeniKal=m.kalemler.map(k=>({ad:k.ad,adet:k.adet-(k.gon||0),not:k.not||'',grup:grupDegeri(k.kod),istler:istasyonDegeri(k.kod)})).filter(k=>k.adet>0);
+  // Siparişi istasyonlara böl: ürün, bağlı olduğu her istasyonun siparişine girer
   const gruplar={};
-  yeniKal.forEach(k=>{ (gruplar[k.ist]=gruplar[k.ist]||[]).push(k); });
+  yeniKal.forEach(k=>{ k.istler.forEach(ist=>{ (gruplar[ist]=gruplar[ist]||[]).push({ad:k.ad,adet:k.adet,not:k.not,grup:k.grup}); }); });
   db.siparisler=db.siparisler||[];
   Object.entries(gruplar).forEach(([ist,kl])=>{ db.siparisler.push({id:newLid(),zaman:Date.now(),masa:acik,kisi:U.ad||U.no,garson:U.no,kalemler:kl,hazir:false,ist}); });
   if(db.siparisler.length>300) db.siparisler=db.siparisler.slice(-300);
@@ -821,7 +822,7 @@ function adminMenu(){
 function adminKatDetay(){
   const k=db.kategoriler.find(x=>x.id===aKat);
   if(!k){ aKat=null; return adminMenu(); }
-  let h=`<button class="dugme" style="width:100%;min-height:44px" data-a="akat-geri">← ${esc(k.ad)}</button><div class="bolum">İstasyon</div><div class="satirli">${istList().map(s=>`<button class="${katIst(k)===s?'ok':''}" data-a="kat-ist" data-v="${esc(k.id)}|${esc(s)}">${esc(s)}</button>`).join('')}</div><div class="satirli"><button data-a="urun-yeni">+ Ürün ekle</button><button data-a="kat-sil">Kategoriyi sil</button></div>`;
+  let h=`<button class="dugme" style="width:100%;min-height:44px" data-a="akat-geri">← ${esc(k.ad)}</button><div class="bolum">İstasyon</div><div class="satirli"><button data-a="kat-ist-sec" data-v="${esc(k.id)}">${esc(katIstler(k).join(', '))}</button></div><div class="satirli"><button data-a="urun-yeni">+ Ürün ekle</button><button data-a="kat-sil">Kategoriyi sil</button></div>`;
   db.urunler.filter(u=>u.kat===k.id).forEach(u=>{
     h+=`<div class="satir"><div class="ad" style="cursor:default"><span>${esc(u.ad)} <span class="kucuk">kod ${esc(u.kod)}</span></span><span class="f">${TL(u.fiyat)}</span></div><button class="kalem" data-a="urun-sil" data-v="${esc(u.kod)}" title="Sil">🗑</button></div>`;
   });
@@ -881,11 +882,18 @@ function adminEylem(a,v,el){
           db.kategoriler.push({id:'k'+Date.now(),ad,sekme:r.querySelector('#sek').value}); kaydet(); ciz(); }},
         {ad:'İptal'}]); return;
     case 'kat-duz': aKat=v; ciz(); return;
-    case 'kat-ist': { const [id,s]=String(v).split('|'); const c=db.kategoriler.find(x=>x.id===id); if(c){ c.ist=s; kaydet(); ciz(); } return; }
+    case 'kat-ist-sec': {
+      const c=db.kategoriler.find(x=>x.id===v); if(!c) return;
+      if(!istList().length){ alert('Önce bölüm ekle'); return; }
+      const sec=katIstler(c);
+      modal('İstasyon seç', istList().map(s=>`<label style="display:block;padding:10px 0;font-size:17px"><input type="checkbox" value="${esc(s)}" ${sec.includes(s)?'checked':''}> ${esc(s)}</label>`).join(''),[
+        {ad:'Kaydet',cls:'ok',f:r=>{ const secilen=[...r.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value); c.istler=secilen; delete c.ist; kaydet(); ciz(); }},
+        {ad:'İptal'}]);
+      return; }
     case 'kat-bolum-sil':
       onay(`${v} bölümü silinsin mi?`,()=>{
         db.istasyonlar=istList().filter(x=>x!==v);
-        db.kategoriler.forEach(c=>{ if(c.ist===v) delete c.ist; });
+        db.kategoriler.forEach(c=>{ if(c.ist===v) delete c.ist; if(Array.isArray(c.istler)) c.istler=c.istler.filter(x=>x!==v); });
         db.kullanicilar.forEach(u=>{ if(u.ist===v) u.ist='Hepsi'; });
         kaydet(); ciz();
       }); return;
