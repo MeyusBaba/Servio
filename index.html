@@ -144,8 +144,10 @@ function kaydet(){
   kayitYerel();
   if(DEMO||!RKOD) return;
   bekleyen++;
-  yazKuyruk=yazKuyruk.then(()=>bulutYaz()).catch(()=>{}).then(()=>{ bekleyen--; });
+  yazKuyruk=yazKuyruk.then(()=>bulutYaz()).catch(()=>sunucuHata()).then(()=>{ bekleyen--; });
 }
+let hataZaman=0;
+function sunucuHata(){ if(Date.now()-hataZaman>30000){ hataZaman=Date.now(); alert('Sunucuya kaydedilemedi. Bu kayıt diğer cihazlarda görünmez. İnternet bağlantısını kontrol et.'); } }
 function normalizeDb(){
   db.masalar=db.masalar||{};
   Object.values(db.masalar).forEach(m=>m.kalemler.forEach(k=>{ if(!k.lid) k.lid=k.kod; }));
