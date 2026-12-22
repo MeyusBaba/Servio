@@ -182,7 +182,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-35';
+const SURUM='2026.12.22-36';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -404,7 +404,7 @@ function istList(){ return db.istasyonlar||[]; }
 function katIstler(c){ if(c&&Array.isArray(c.istler)&&c.istler.length) return c.istler; if(c&&c.ist) return [c.ist]; return ['Genel']; }
 function istasyonDegeri(kod){ const u=db.urunler.find(x=>x.kod===kod); return katIstler(u&&db.kategoriler.find(c=>c.id===u.kat)); }
 function mutIst(){ return (U&&U.rol==='mutfak'&&U.ist&&U.ist!=='Hepsi')?U.ist:null; }
-function mutAcik(){ const ist=mutFiltre||mutIst(); return (db.siparisler||[]).filter(s=>!s.hazir && (!ist || (s.ist||'Mutfak')===ist)); }
+function mutAcik(){ const liste=(Array.isArray(mutFiltre)&&mutFiltre.length)?mutFiltre:(mutIst()?[mutIst()]:null); return (db.siparisler||[]).filter(s=>!s.hazir && (!liste || liste.includes(s.ist||'Mutfak'))); }
 function mutfakHtml(){
   const L=mutAcik();
   if(mutSayac>=0 && L.length>mutSayac) bip(true);
@@ -422,8 +422,8 @@ function mutfakHtml(){
     }
     mutSecili=null;
   }
-  // Üstte bölüm filtresi: Tümü veya tek bir bölüm
-  let h=`<div class="bolum">Mutfak · Bekleyen siparişler (${L.length})</div><div class="satirli" style="flex-wrap:wrap">${['tum',...istList()].map(k=>`<button class="${((mutFiltre||'tum')===k)?'ok':''}" data-a="mut-filtre" data-v="${esc(k)}">${esc(k==='tum'?'Tümü':k)}</button>`).join('')}</div>`;
+  const secBolum=(Array.isArray(mutFiltre)&&mutFiltre.length)?mutFiltre.join(', '):'Tümü';
+  let h=`<div class="bolum">Mutfak · Bekleyen siparişler (${L.length})</div><div class="satirli"><button data-a="mut-filtre-sec">Bölüm: ${esc(secBolum)}</button></div>`;
   if(!L.length) h+='<p class="bos">Bekleyen sipariş yok.</p>';
   L.forEach(s=>{
     const saat=new Date(s.zaman).toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});
@@ -994,7 +994,13 @@ function eylem(a,v,el){
     case 'mut-hazir': { const x=(db.siparisler||[]).find(y=>y.id===v); if(x){ x.hazir=true; x.hazirZaman=Date.now(); kaydet(); } mutSecili=null; ciz(); return; }
     case 'mut-ac': mutSecili=v; ciz(); return;
     case 'mut-geri': mutSecili=null; ciz(); return;
-    case 'mut-filtre': mutFiltre=(v==='tum'?null:v); mutSecili=null; ciz(); return;
+    case 'mut-filtre-sec': {
+      const bolumler=istList();
+      modal('Bölümler', bolumler.length? bolumler.map(b=>`<label style="display:block;padding:10px 0;font-size:17px"><input type="checkbox" value="${esc(b)}" ${(Array.isArray(mutFiltre)&&mutFiltre.includes(b))?'checked':''}> ${esc(b)}</label>`).join('') : '<p class="kucuk">Henüz bölüm yok</p>',[
+        {ad:'Tümü',f:()=>{ mutFiltre=null; mutSecili=null; ciz(); }},
+        {ad:'Uygula',cls:'ok',f:r=>{ const sec=[...r.querySelectorAll('input:checked')].map(x=>x.value); mutFiltre=sec.length?sec:null; mutSecili=null; ciz(); }},
+        {ad:'İptal'}]);
+      return; }
     case 'cagri-ac': cagriAc(); return;
     case 'masa-sor': masaSor(); return;
     case 'masa-ac': masaAc(v); return;
