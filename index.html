@@ -186,7 +186,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-41';
+const SURUM='2026.12.22-42';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -260,7 +260,23 @@ async function bulutCek(){
   }catch(e){ return 'hata'; }
 }
 // Sunucuya yaz (tüm restoran verisi)
+// Yazmadan önce sunucudaki yeni siparişleri ve çağrıları bu cihazın verisine ekler; iki cihaz aynı anda yazınca biri diğerini silmesin
+async function sunucuyuBirlestir(){
+  try{
+    const r0=await fetch(SB_URL+'/rest/v1/rpc/restoran_al',{method:'POST',headers:sbHeaders(),body:JSON.stringify({p_kod:RKOD})});
+    if(!r0.ok) return;
+    const a=await r0.json();
+    const sv=a&&a[0]&&a[0].veri; if(!sv) return;
+    db.siparisler=db.siparisler||[];
+    const yerel=new Set(db.siparisler.map(x=>x.id));
+    (sv.siparisler||[]).forEach(x=>{ if(!yerel.has(x.id)) db.siparisler.push(x); else if(x.hazir){ const y=db.siparisler.find(z=>z.id===x.id); if(y&&!y.hazir){ y.hazir=true; y.hazirZaman=x.hazirZaman; } } });
+    db.cagrilar=db.cagrilar||[];
+    const cy=new Set(db.cagrilar.map(x=>x.id));
+    (sv.cagrilar||[]).forEach(x=>{ if(!cy.has(x.id)) db.cagrilar.push(x); });
+  }catch(e){}
+}
 async function bulutYaz(){
+  await sunucuyuBirlestir();
   const r=await fetch(SB_URL+'/rest/v1/rpc/restoran_yaz',{method:'POST',headers:sbHeaders(),body:JSON.stringify({p_kod:RKOD,p_veri:db})});
   if(!r.ok) throw new Error('HTTP '+r.status);
   sonGun=await r.json();
