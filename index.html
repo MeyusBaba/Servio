@@ -126,7 +126,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-6';
+const SURUM='2026.12.22-7';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -361,7 +361,7 @@ function masaHtml(){
     if(mod==='gutschein') h+=`<button class="${izin('gutschein')?'':'soluk'}" data-a="ode" data-v="gutschein" data-s="1">Seçileni Gutschein</button><button class="${izin('gutschein')?'':'soluk'}" data-a="ode" data-v="gutschein" data-s="0">Tümünü Gutschein</button>`;
     h+=`<button data-a="mod" data-v="none">Vazgeç</button></div>`;
   } else {
-    h+=`<div class="ozet"><div style="border:0;background:transparent;padding:0;display:flex;gap:6px"><button class="dugme" data-a="mnu" data-v="kart" style="min-height:40px;padding:0 10px">Kart öde</button><button class="dugme" data-a="mnu" data-v="nakit" style="min-height:40px;padding:0 10px">Nakit öde</button></div><div style="text-align:right">Toplam ${TL(top)}</div></div>`;
+    h+=`<div class="ozet"><div style="border:0;background:transparent;padding:0;display:flex;gap:6px;flex:1"><button class="dugme" data-a="mnu" data-v="kart" style="min-height:44px;flex:1;padding:0 6px">Kart</button><button class="dugme" data-a="mnu" data-v="nakit" style="min-height:44px;flex:2;padding:0 6px;font-size:16px;font-weight:700">Nakit</button></div><div style="flex:0 0 auto;padding:8px 10px;white-space:nowrap">Toplam ${TL(top)}</div></div>`;
   }
   return h;
 }
