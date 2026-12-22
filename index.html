@@ -127,7 +127,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-17';
+const SURUM='2026.12.22-18';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -219,8 +219,11 @@ async function girisDene(rk,no,pin,admin){
   if(admin){ modalKapat(); U={admin:true,ad:'Yönetici'}; aSekme='menu'; aKat=null; ciz(); return; }
   const u=db.kullanicilar.find(x=>x.no===no&&x.pin===pin);
   if(!u){ alert('Kullanıcı no veya şifre hatalı'); return; }
-  modalKapat(); oturumAc(u);
+  modalKapat(); sonGirisKaydet(no,pin); oturumAc(u);
 }
+// Son giriş: bu cihazda son giren kullanıcı, "Giriş yap" ile tekrar şifre sormadan girilir
+function sonGirisKaydet(no,pin){ try{ localStorage.setItem('servio_son',JSON.stringify({rk:RKOD,no,pin})); }catch(e){} }
+function sonGiris(){ try{ const s=JSON.parse(localStorage.getItem('servio_son')||'null'); return (s&&s.rk===RKOD&&s.no&&s.pin)?s:null; }catch(e){ return null; } }
 async function rpc(ad,govde){
   const r=await fetch(SB_URL+'/rest/v1/rpc/'+ad,{method:'POST',headers:sbHeaders(),body:JSON.stringify(govde)});
   if(!r.ok) throw new Error('HTTP '+r.status);
@@ -423,7 +426,7 @@ function altSekme(liste,aktif,a){
 
 function girisHtml(){
   return `<div class="izgara" style="grid-template-columns:1fr 1fr;margin-top:20px">
-  <button class="masa" data-a="giris" data-v="giris"><b>Giriş</b><small>Kullanıcı ve şifre</small></button>
+  ${sonGiris()?`<button class="masa" data-a="giris" data-v="son"><b>Giriş yap</b><small>${esc(sonGiris().no)} numaralı kullanıcı</small></button><button class="masa" data-a="giris" data-v="giris"><b>Başka kullanıcı</b><small>Kullanıcı ve şifre</small></button>`:`<button class="masa" data-a="giris" data-v="giris"><b>Giriş</b><small>Kullanıcı ve şifre</small></button>`}
   <button class="masa" data-a="giris" data-v="demo"><b>Demo</b><small>Hazır kullanıcı</small></button>
   <button class="masa" data-a="giris" data-v="yonetici"><b>Yönetici</b><small>Ayar paneli</small></button>
   <button class="masa" data-a="giris" data-v="yazici"><b>Yazıcı</b><small>Wi-Fi yazıcı IP</small></button>
@@ -666,6 +669,7 @@ function ekranAcikAyarla(a){ try{ if(window.ServioAndroid) ServioAndroid.ekranAc
 function oturumAc(u){ U=u; acik=null; mod=null; sel={}; sekme='ana'; kat=null; mutSayac=-1; if(u.rol==='mutfak'){ ekranAcikTut(); ekranAcikAyarla(true); } else ekranAcikAyarla(false); ciz(); }
 
 function girisEylem(v){
+  if(v==='son'){ const s=sonGiris(); if(s) girisDene(s.rk,s.no,s.pin,false); return; }
   if(v==='giris'){
     modal('Giriş',inp('rk','Restoran kodu','text',RKOD)+inp('no','Kullanıcı no','tel',undefined,3)+inp('pin','Şifre','password',undefined,4),[
       {ad:'Giriş yap',cls:'ok',f:r=>{
