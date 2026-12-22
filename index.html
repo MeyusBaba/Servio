@@ -90,6 +90,10 @@ header .baslik{color:#111}
 const KEY_GERCEK='reyna_kasa_v1', KEY_DEMO='reyna_kasa_demo_v1';
 let KEY=KEY_GERCEK, DEMO=false;
 const ADMIN_NO='99', ADMIN_PIN='9999';
+// Ortak veri (Supabase). Anahtar herkese açık türden; veriye sadece restoran kodu ile erişilir.
+const SB_URL='https://mioafxizqzfdaokmvhti.supabase.co', SB_KEY='sb_publishable_nKJ8o0hGUJu31AZh-zTpOg_XvO7IFff';
+let RKOD=''; try{ RKOD=(localStorage.getItem('servio_restoran')||'').trim(); }catch(e){}
+let sonGun=null, bekleyen=0, yazKuyruk=Promise.resolve();
 const PALET=['#8E24AA','#9E9E9E','#F57C00','#2E7D32','#D81B60','#00897B'];
 const SEKMELER=[['ana','Ana sayfa'],['menu','Menüler'],['icecek','İçecekler'],['tatli','Tatlılar'],['diger','Diğer']];
 const ADMIN_SEKMELER=[['menu','Menüler'],['kul','Kullanıcılar'],['yetki','Yetkiler'],['yazici','Ayarlar'],['gunluk','Günlük']];
@@ -135,7 +139,72 @@ function dbYukle(demo){
   db=d;
 }
 function cikis(){ if(DEMO){ try{ localStorage.removeItem(KEY_DEMO); }catch(e){} } U=null; acik=null; dbYukle(false); ciz(); }
-function kaydet(){ try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(e){ alert('Kayıt yapılamadı: '+e.message); } }
+function kayitYerel(){ try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(e){ alert('Kayıt yapılamadı: '+e.message); } }
+function kaydet(){
+  kayitYerel();
+  if(DEMO||!RKOD) return;
+  bekleyen++;
+  yazKuyruk=yazKuyruk.then(()=>bulutYaz()).catch(()=>{}).then(()=>{ bekleyen--; });
+}
+function normalizeDb(){
+  db.masalar=db.masalar||{};
+  Object.values(db.masalar).forEach(m=>m.kalemler.forEach(k=>{ if(!k.lid) k.lid=k.kod; }));
+}
+function sbHeaders(){ return {apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'}; }
+function modalKapat(){ document.querySelectorAll('.bg').forEach(b=>b.remove()); }
+function kodKaydet(k){ RKOD=k; try{ localStorage.setItem('servio_restoran',k); }catch(e){} }
+// Sunucudan oku: 'ok' | 'yok' | 'hata'
+async function bulutCek(){
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/rpc/restoran_al',{method:'POST',headers:sbHeaders(),body:JSON.stringify({p_kod:RKOD})});
+    if(!r.ok) return 'hata';
+    const a=await r.json();
+    if(!a.length) return 'yok';
+    db=a[0].veri; normalizeDb(); sonGun=a[0].guncelleme; kayitYerel();
+    return 'ok';
+  }catch(e){ return 'hata'; }
+}
+// Sunucuya yaz (tüm restoran verisi)
+async function bulutYaz(){
+  const r=await fetch(SB_URL+'/rest/v1/rpc/restoran_yaz',{method:'POST',headers:sbHeaders(),body:JSON.stringify({p_kod:RKOD,p_veri:db})});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  sonGun=await r.json();
+}
+async function girisDene(rk,no,pin,admin){
+  KEY=KEY_GERCEK; DEMO=false;
+  kodKaydet(rk);
+  const d=await bulutCek();
+  if(d==='yok'){
+    if(!admin){ alert('Bu restoran kodu bulunamadı.'); return; }
+    if(kodGucu(rk).seviye==='zayif'){ alert('Restoran kodu çok basit. En az 8 karakter olsun, harf ve rakam karışık olsun.'); return; }
+    db=tohum(); normalizeDb(); kayitYerel();
+    try{ await bulutYaz(); }catch(e){ alert('Sunucuya kaydedilemedi, internet bağlantısını kontrol et.'); return; }
+  } else if(d==='hata') alert('Sunucuya ulaşılamadı. Bu cihazdaki veri kullanılıyor.');
+  if(admin){ modalKapat(); U={admin:true,ad:'Yönetici'}; aSekme='menu'; aKat=null; ciz(); return; }
+  const u=db.kullanicilar.find(x=>x.no===no&&x.pin===pin);
+  if(!u){ alert('Kullanıcı no veya şifre hatalı'); return; }
+  modalKapat(); oturumAc(u);
+}
+// Diğer cihazlardaki değişiklikleri çek (şef siparişleri görsün)
+setInterval(async()=>{
+  if(!U||DEMO||!RKOD||bekleyen>0) return;
+  if(document.querySelector('.bg')) return;
+  const el=document.activeElement; if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')) return;
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/rpc/restoran_al',{method:'POST',headers:sbHeaders(),body:JSON.stringify({p_kod:RKOD})});
+    if(!r.ok) return;
+    const a=await r.json();
+    if(!a.length||a[0].guncelleme===sonGun) return;
+    db=a[0].veri; normalizeDb(); sonGun=a[0].guncelleme; kayitYerel(); ciz();
+  }catch(e){}
+},2000);
+// Restoran kodu gücü: zayıf = 8 karakterden kısa veya sadece harf/sadece rakam; orta = 8-11 karakter; güçlü = 12+ karakter, harf ve rakam karışık
+function kodGucu(k){
+  k=String(k||'');
+  if(k.length<8||!/[a-z]/i.test(k)||!/\d/.test(k)) return {seviye:'zayif',ad:'Zayıf',renk:'#E53935',not:'en az 8 karakter, harf ve rakam karışık olsun'};
+  if(k.length<12) return {seviye:'orta',ad:'Orta',renk:'#FB8C00',not:''};
+  return {seviye:'guclu',ad:'Güçlü',renk:'#2E7D32',not:''};
+}
 
 // Oturum durumu
 let U=null, acik=null, mod=null, sel={}, sekme='ana', kat=null, aSekme='menu', aKat=null;
@@ -420,12 +489,13 @@ function oturumAc(u){ U=u; acik=null; mod=null; sel={}; sekme='ana'; kat=null; c
 
 function girisEylem(v){
   if(v==='giris'){
-    modal('Giriş',inp('no','Kullanıcı no','tel')+inp('pin','Şifre','password'),[
+    modal('Giriş',inp('rk','Restoran kodu','text',RKOD)+inp('no','Kullanıcı no','tel')+inp('pin','Şifre','password'),[
       {ad:'Giriş yap',cls:'ok',f:r=>{
+        const rk=r.querySelector('#rk').value.trim().toLowerCase();
         const no=r.querySelector('#no').value.trim(), pin=r.querySelector('#pin').value;
-        const u=db.kullanicilar.find(x=>x.no===no&&x.pin===pin);
-        if(!u){ alert('Kullanıcı no veya şifre hatalı'); return false; }
-        oturumAc(u);
+        if(!rk){ alert('Restoran kodunu yaz'); return false; }
+        girisDene(rk,no,pin,false);
+        return false;
       }},
       {ad:'İptal'}]);
   } else if(v==='demo'){
@@ -433,12 +503,18 @@ function girisEylem(v){
       {ad:'Onayla',cls:'ok',f:()=>{ dbYukle(true); const u=db.kullanicilar.find(x=>x.no==='1'); if(u) oturumAc(u); }},
       {ad:'İptal'}]);
   } else if(v==='yonetici'){
-    modal('Yönetici girişi',inp('no','Yönetici no','tel')+inp('pin','Şifre','password'),[
+    const bg=modal('Yönetici girişi',inp('rk','Restoran kodu','text',RKOD)+'<div id="kguc" class="kucuk"></div>'+inp('no','Yönetici no','tel')+inp('pin','Şifre','password'),[
       {ad:'Giriş yap',cls:'ok',f:r=>{
+        const rk=r.querySelector('#rk').value.trim().toLowerCase();
+        if(!rk){ alert('Restoran kodunu yaz'); return false; }
         if(r.querySelector('#no').value.trim()!==ADMIN_NO||r.querySelector('#pin').value!==ADMIN_PIN){ alert('Hatalı giriş'); return false; }
-        U={admin:true,ad:'Yönetici'}; aSekme='menu'; aKat=null; ciz();
+        girisDene(rk,'','',true);
+        return false;
       }},
       {ad:'İptal'}]);
+    const rkEl=bg.querySelector('#rk'), kgEl=bg.querySelector('#kguc');
+    const kgoster=()=>{ const g=kodGucu(rkEl.value.trim()); kgEl.innerHTML=rkEl.value.trim()? `Kod gücü: <b style="color:${g.renk}">${g.ad}</b>${g.not?' · '+esc(g.not):''}`:''; };
+    rkEl.addEventListener('input',kgoster); kgoster();
   } else if(v==='yazici'){
     modal('Wi-Fi yazıcı',inp('ip','Yazıcı IP adresi','text',db.ayar.yaziciIp)+'<p class="kucuk">Not: Tarayıcı, yazıcıya doğrudan çıktı gönderemez. Gerçek çıktı için yerel bir yardımcı gerekir. Şimdilik sadece IP kaydedilir.</p>',[
       {ad:'Kaydet',cls:'ok',f:r=>{ db.ayar.yaziciIp=r.querySelector('#ip').value.trim(); kaydet(); alert('Kaydedildi'); }},
@@ -559,6 +635,7 @@ function kulForm(u){
       if(!no||!ad){ alert('No ve ad gir'); return false; }
       if(no===ADMIN_NO){ alert('Bu no yönetici için ayrılmış'); return false; }
       if(!/^\d{4}$/.test(pin)){ alert('Şifre 4 haneli rakam olmalı'); return false; }
+      if(sifreGucu(pin).seviye==='zayif'){ alert('Bu şifre çok basit. Aynı rakamları ya da sıralı rakamları kullanma.'); return false; }
       if(db.kullanicilar.some(x=>x.no===no&&x!==u)){ alert('Bu kullanıcı no zaten var'); return false; }
       if(u){ u.no=no; u.ad=ad; u.pin=pin; u.rol=rl; }
       else db.kullanicilar.push({no,ad,pin,rol:rl,yetki:{iptal:false,transfer:false,gutschein:false}});
@@ -568,7 +645,23 @@ function kulForm(u){
       if(Object.values(db.masalar).some(m=>m.sahip===u.no)){ alert('Bu kullanıcının açık masası var'); return false; }
       if(!confirm(u.ad+' silinsin mi?')) return false;
       db.kullanicilar=db.kullanicilar.filter(x=>x!==u); kaydet(); ciz(); }});
-  modal(yeni?'Yeni kullanıcı':'Kullanıcı düzenle',inp('no','Kullanıcı no','tel',u?u.no:'')+inp('ad','Ad',null,u?u.ad:'')+inp('pin','Şifre (4 rakam)','password',u?u.pin:'')+rol,dugmeler);
+  const bg=modal(yeni?'Yeni kullanıcı':'Kullanıcı düzenle',inp('no','Kullanıcı no','tel',u?u.no:'')+inp('ad','Ad',null,u?u.ad:'')+inp('pin','Şifre (4 rakam)','password',u?u.pin:'')+'<div id="guc" class="kucuk"></div>'+rol,dugmeler);
+  const pinEl=bg.querySelector('#pin'), gucEl=bg.querySelector('#guc');
+  const goster=()=>{ const g=sifreGucu(pinEl.value); gucEl.innerHTML=pinEl.value? `Şifre gücü: <b style="color:${g.renk}">${g.ad}</b>${g.not?' · '+esc(g.not):''}`:''; };
+  pinEl.addEventListener('input',goster); goster();
+}
+// Şifre gücü (4 haneli rakam): zayıf = aynı rakamlar veya sıralı rakamlar; orta = 3 farklı rakam; iyi = 4 farklı, sıralı olmayan
+function sifreGucu(p){
+  p=String(p||'');
+  if(p.length<4) return {seviye:'zayif',ad:'Eksik',renk:'#E53935',not:'4 rakam yaz'};
+  const d=p.split('').map(Number);
+  const farkli=new Set(d).size;
+  const sirali=d.every((x,i)=>i===0||x===d[i-1]+1)||d.every((x,i)=>i===0||x===d[i-1]-1);
+  if(farkli===1) return {seviye:'zayif',ad:'Zayıf',renk:'#E53935',not:'aynı rakamlar, kabul edilmez'};
+  if(sirali) return {seviye:'zayif',ad:'Zayıf',renk:'#E53935',not:'sıralı rakamlar, kabul edilmez'};
+  if(farkli===2) return {seviye:'zayif',ad:'Zayıf',renk:'#E53935',not:'çok az farklı rakam, kabul edilmez'};
+  if(farkli===3) return {seviye:'orta',ad:'Orta',renk:'#FB8C00',not:'daha farklı rakamlar iyi olur'};
+  return {seviye:'iyi',ad:'İyi',renk:'#2E7D32',not:''};
 }
 
 // Olay yönetimi
