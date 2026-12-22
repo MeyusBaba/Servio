@@ -182,7 +182,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-24';
+const SURUM='2026.12.22-25';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -817,7 +817,14 @@ function yeniKod(){ const dolu=new Set(db.urunler.map(u=>u.kod)); let i=1; while
 
 function adminKul(){
   let h='<div class="satirli"><button data-a="kul-yeni">+ Kullanıcı ekle</button></div>';
-  db.kullanicilar.forEach(u=>{ h+=`<div class="liste"><button data-a="kul-duz" data-v="${esc(u.no)}"><span>${esc(u.no)} · ${esc(u.ad)}</span><span class="kucuk">${esc(u.rol)}</span></button></div>`; });
+  const satirKul=u=>`<div class="liste"><button data-a="kul-duz" data-v="${esc(u.no)}"><span>${esc(u.no)} · ${esc(u.ad)}</span><span class="kucuk">${esc(u.rol)}</span></button></div>`;
+  // Mutfak kullanıcıları ayrı bölümde, listenin altında
+  db.kullanicilar.filter(u=>u.rol!=='mutfak').forEach(u=>{ h+=satirKul(u); });
+  const mutfak=db.kullanicilar.filter(u=>u.rol==='mutfak');
+  if(mutfak.length){
+    h+='<div class="bolum" style="margin-top:18px">Mutfak</div>';
+    mutfak.forEach(u=>{ h+=satirKul(u); });
+  }
   return h;
 }
 function adminYetki(){
