@@ -105,7 +105,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TL=n=>(Math.round((+n||0)*100)/100).toFixed(2).replace('.',',')+' €';
 const toplam=kal=>kal.reduce((s,k)=>s+k.fiyat*k.adet,0);
-const inp=(id,lab,tip,val)=>`<label>${esc(lab)}<input id="${id}" type="${tip||'text'}"${id==='pin'?' inputmode="numeric" pattern="[0-9]*"':''}${(id==='no'||id==='pin')?' ':''}value="${esc(val??'')}" autocomplete="off"></label>`;
+const inp=(id,lab,tip,val,ml)=>`<label>${esc(lab)}<input id="${id}" type="${tip||'text'}"${id==='pin'?' inputmode="numeric" pattern="[0-9]*"':''}${ml?` maxlength="${ml}"`:''}value="${esc(val??'')}" autocomplete="off"></label>`;
 
 function tohum(){
   return {
@@ -127,7 +127,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-13';
+const SURUM='2026.12.22-14';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -492,7 +492,7 @@ function katHtml(){
 
 // Masa ve sipariş işlemleri
 function masaSor(){
-  modal('Masa numarası',inp('no','Masa no','tel'),[
+  modal('Masa numarası',inp('no','Masa no','tel',undefined,4),[
     {ad:'Tamam',cls:'ok',f:r=>{ const n=r.querySelector('#no').value.trim(); if(!n) return false; masaAc(n); }},
     {ad:'İptal'}]);
 }
@@ -596,7 +596,7 @@ function islemUygula(tip,secili){
     kayitEkle({islem:'iptal',tutar:toplam(kl),satirlar});
     dus(kl); kaydet(); ciz(); return;
   }
-  modal('Masa transferi',inp('hedef','Hedef masa no','tel'),[
+  modal('Masa transferi',inp('hedef','Hedef masa no','tel',undefined,4),[
     {ad:'Gönder',cls:'ok',f:r=>{
       const h=r.querySelector('#hedef').value.trim();
       if(!h||h===acik){ alert('Geçerli bir masa no gir'); return false; }
@@ -650,7 +650,7 @@ function oturumAc(u){ U=u; acik=null; mod=null; sel={}; sekme='ana'; kat=null; m
 
 function girisEylem(v){
   if(v==='giris'){
-    modal('Giriş',inp('rk','Restoran kodu','text',RKOD)+inp('no','Kullanıcı no','tel')+inp('pin','Şifre','password'),[
+    modal('Giriş',inp('rk','Restoran kodu','text',RKOD)+inp('no','Kullanıcı no','tel',undefined,3)+inp('pin','Şifre','password',undefined,4),[
       {ad:'Giriş yap',cls:'ok',f:r=>{
         const rk=r.querySelector('#rk').value.trim().toLowerCase();
         const no=r.querySelector('#no').value.trim(), pin=r.querySelector('#pin').value;
@@ -664,7 +664,7 @@ function girisEylem(v){
       {ad:'Onayla',cls:'ok',f:()=>{ dbYukle(true); const u=db.kullanicilar.find(x=>x.no==='1'); if(u) oturumAc(u); }},
       {ad:'İptal'}]);
   } else if(v==='yonetici'){
-    const bg=modal('Yönetici girişi',inp('rk','Restoran kodu','text',RKOD)+'<div id="kguc" class="kucuk"></div>'+inp('no','Yönetici no','tel')+inp('pin','Şifre','password'),[
+    const bg=modal('Yönetici girişi',inp('rk','Restoran kodu','text',RKOD)+'<div id="kguc" class="kucuk"></div>'+inp('no','Yönetici no','tel',undefined,3)+inp('pin','Şifre','password',undefined,4),[
       {ad:'Giriş yap',cls:'ok',f:r=>{
         const rk=r.querySelector('#rk').value.trim().toLowerCase();
         if(!rk){ alert('Restoran kodunu yaz'); return false; }
@@ -806,7 +806,7 @@ function kulForm(u){
       if(Object.values(db.masalar).some(m=>m.sahip===u.no)){ alert('Bu kullanıcının açık masası var'); return false; }
       if(!confirm(u.ad+' silinsin mi?')) return false;
       db.kullanicilar=db.kullanicilar.filter(x=>x!==u); kaydet(); ciz(); }});
-  const bg=modal(yeni?'Yeni kullanıcı':'Kullanıcı düzenle',inp('no','Kullanıcı no','tel',u?u.no:'')+inp('ad','Ad',null,u?u.ad:'')+inp('pin','Şifre (4 rakam)','password',u?u.pin:'')+'<div id="guc" class="kucuk"></div>'+rol,dugmeler);
+  const bg=modal(yeni?'Yeni kullanıcı':'Kullanıcı düzenle',inp('no','Kullanıcı no','tel',u?u.no:'',3)+inp('ad','Ad',null,u?u.ad:'')+inp('pin','Şifre (4 rakam)','password',u?u.pin:'',4)+'<div id="guc" class="kucuk"></div>'+rol,dugmeler);
   const pinEl=bg.querySelector('#pin'), gucEl=bg.querySelector('#guc');
   const goster=()=>{ const g=sifreGucu(pinEl.value); gucEl.innerHTML=pinEl.value? `Şifre gücü: <b style="color:${g.renk}">${g.ad}</b>${g.not?' · '+esc(g.not):''}`:''; };
   pinEl.addEventListener('input',goster); goster();
