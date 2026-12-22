@@ -188,7 +188,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-48';
+const SURUM='2026.12.22-49';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -559,7 +559,7 @@ function masaHtml(){
   kal.forEach(k=>{
     const sc=mod?(sel[k.lid]||0):k.adet;
     const tutar=mod?k.fiyat*sc:k.fiyat*k.adet;
-    h+=`<div class="satir"><button class="adet" data-a="${mod?'sel-eksi':'kal-eksi'}" data-v="${esc(k.lid)}">${sc}</button><button class="ad${(!mod&&k.gon&&k.adet===k.gon)?' kilit':''}${(!mod&&k.ek&&!k.gon)?' ekli':''}" data-a="${mod?'sel-arti':'kal-arti'}" data-v="${esc(k.lid)}"><span>${esc(k.ad)}${(k.not&&!mod)?`<br><i class="kucuk" style="font-size:13px;font-weight:700;color:#FFD400;white-space:normal;overflow-wrap:anywhere">${esc(k.not)}</i>`:''}</span><span class="f">${TL(tutar)}</span></button>${(mod||k.gon)?'':`<button class="kalem" data-a="kal-duz" data-v="${esc(k.lid)}">✎</button>`}</div>`;
+    h+=`<div class="satir"><button class="adet" data-a="${mod?'sel-eksi':'kal-eksi'}" data-v="${esc(k.lid)}">${sc}</button><button class="ad${(!mod&&k.gon&&k.adet===k.gon)?' kilit':''}${(!mod&&k.ek&&!k.gon)?' ekli':''}" data-a="${mod?'sel-arti':'kal-arti'}" data-v="${esc(k.lid)}"><span>${esc(k.ad)}${(k.not&&!mod)?`<br><i class="kucuk" style="font-size:13px;font-weight:700;color:#FFD400;white-space:normal;overflow-wrap:anywhere">${esc(k.not)}</i>`:''}</span><span class="f"><span class="kucuk" style="margin-right:8px;opacity:.7">${esc(k.kod)}</span>${TL(tutar)}</span></button>${(mod||k.gon)?'':`<button class="kalem" data-a="kal-duz" data-v="${esc(k.lid)}">✎</button>`}</div>`;
   });
   h+='<!--ALT-->';
   if(mod){
