@@ -154,15 +154,18 @@ function kaydet(){
 }
 let hataZaman=0;
 function sunucuHata(){ if(Date.now()-hataZaman>30000){ hataZaman=Date.now(); alert('Sunucuya kaydedilemedi. Bu kayıt diğer cihazlarda görünmez. İnternet bağlantısını kontrol et.'); } }
-// ⟳: sunucudaki sürümü hemen kontrol eder. Aynıysa bildirir, farklıysa yeni sürümü açar.
+// ⟳: sunucudaki sürümü kontrol eder. Aynıysa "Güncelsiniz", farklıysa "Yeni güncelleme mevcut" penceresi açar.
 async function guncelleKontrol(){
   const yenile=()=>location.replace(location.pathname+'?v='+Date.now());
+  let yeni=null;
   try{
     const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});
     const m=(await r.text()).match(/const SURUM='([^']+)'/);
-    if(m&&m[1]===SURUM){ alert('Zaten en güncel sürüm: '+SURUM); return; }
-    yenile();
-  }catch(e){ yenile(); }
+    yeni=m?m[1]:null;
+  }catch(e){ alert('Güncelleme kontrol edilemedi, internet bağlantısını kontrol et.'); return; }
+  if(!yeni){ alert('Güncelleme kontrol edilemedi.'); return; }
+  if(yeni===SURUM){ alert('Güncelsiniz. Sürüm: '+SURUM); return; }
+  modal('Güncelleme','<p>Yeni güncelleme mevcut. Sürüm: '+yeni+'</p>',[{ad:'Güncelle',cls:'ok',f:yenile},{ad:'İptal'}]);
 }
 function normalizeDb(){
   db.masalar=db.masalar||{};
