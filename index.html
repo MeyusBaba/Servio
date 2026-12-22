@@ -188,7 +188,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-50';
+const SURUM='2026.12.22-51';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -558,8 +558,9 @@ function masaHtml(){
   if(!kal.length) h+='<p class="bos">Ürün yok. Kod yaz ya da alttaki menüden seç.</p>';
   kal.forEach(k=>{
     const sc=mod?(sel[k.lid]||0):k.adet;
+    const lk=!mod&&k.gon&&k.adet===k.gon; // gönderilmiş satır: tıklanamaz
     const tutar=mod?k.fiyat*sc:k.fiyat*k.adet;
-    h+=`<div class="satir"><button class="adet" data-a="${mod?'sel-eksi':'kal-eksi'}" data-v="${esc(k.lid)}">${sc}</button><button class="ad${(!mod&&k.gon&&k.adet===k.gon)?' kilit':''}${(!mod&&k.ek&&!k.gon)?' ekli':''}" data-a="${mod?'sel-arti':'kal-arti'}" data-v="${esc(k.lid)}"><span>${esc(k.ad)}${(k.not&&!mod)?`<br><i class="kucuk" style="font-size:13px;font-weight:700;color:#FFD400;white-space:normal;overflow-wrap:anywhere">${esc(k.not)}</i>`:''}</span><span class="f">${TL(tutar)}<span style="display:inline-block;border-left:1px solid rgba(128,128,128,.6);margin-left:6px;padding-left:6px;font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:400;opacity:.75">${esc(k.kod)}</span></span></button>${(mod||k.gon)?'':`<button class="kalem" data-a="kal-duz" data-v="${esc(k.lid)}">✎</button>`}</div>`;
+    h+=`<div class="satir"><button class="adet" ${lk?'disabled':''} data-a="${mod?'sel-eksi':'kal-eksi'}" data-v="${esc(k.lid)}">${sc}</button><button class="ad${lk?' kilit':''}${(!mod&&k.ek&&!k.gon)?' ekli':''}" ${lk?'disabled':''} data-a="${mod?'sel-arti':'kal-arti'}" data-v="${esc(k.lid)}"><span>${esc(k.ad)}${(k.not&&!mod)?`<br><i class="kucuk" style="font-size:13px;font-weight:700;color:#FFD400;white-space:normal;overflow-wrap:anywhere">${esc(k.not)}</i>`:''}</span><span class="f">${TL(tutar)}<span style="display:inline-block;border-left:1px solid rgba(128,128,128,.6);margin-left:6px;padding-left:6px;font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:400;opacity:.75">${esc(k.kod)}</span></span></button>${(mod||k.gon)?'':`<button class="kalem" data-a="kal-duz" data-v="${esc(k.lid)}">✎</button>`}</div>`;
   });
   h+='<!--ALT-->';
   if(mod){
