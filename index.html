@@ -127,7 +127,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-14';
+const SURUM='2026.12.22-15';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -578,7 +578,6 @@ function odeAc(y,secili){
   const et={kart:'Kart',nakit:'Nakit',gutschein:'Gutschein'}[y];
   modal(et+' ödeme',`<p>Tutar: <b>${TL(tutar)}</b></p>${inp('bah','Bahşiş (isteğe bağlı)','number','')}`,[
     {ad:'Onayla',cls:'ok',f:r=>{
-      if(!confirm(`${et} ${TL(tutar)} ödemesi alınsın mı?\nSeçilen ürünler masadan çıkacak.`)) return false;
       const b=parseFloat(r.querySelector('#bah').value)||0;
       kayitEkle({islem:'odeme',yontem:y,tutar,bahsis:b,satirlar:kl.map(x=>({ad:x.ad,adet:x.adet,fiyat:x.fiyat}))});
       dus(kl); kaydet(); ciz();
