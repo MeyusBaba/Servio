@@ -185,6 +185,24 @@ async function girisDene(rk,no,pin,admin){
   if(!u){ alert('Kullanıcı no veya şifre hatalı'); return; }
   modalKapat(); oturumAc(u);
 }
+async function rpc(ad,govde){
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+ad,{method:'POST',headers:sbHeaders(),body:JSON.stringify(govde)});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+// Restoran kodunu değiştir: sahip şifresi doğru olmalı, veriler yeni koda taşınır
+async function kodDegistir(){
+  const sifre=($('#ayS').value||'').trim(), yeni=($('#ayK').value||'').trim().toLowerCase();
+  if(sifre.length<6){ alert('Sahip şifresi en az 6 karakter olsun.'); return; }
+  if(kodGucu(yeni).seviye==='zayif'){ alert('Yeni kod çok basit. En az 8 karakter, harf ve rakam karışık olsun.'); return; }
+  if(yeni===RKOD){ alert('Yeni kod eskisiyle aynı.'); return; }
+  try{
+    await rpc('restoran_sahip_kur',{p_kod:RKOD,p_sifre:sifre});
+    const ok=await rpc('restoran_kod_degistir',{p_eski:RKOD,p_yeni:yeni,p_sifre:sifre});
+    if(ok!==true){ alert('Sahip şifresi yanlış ya da bu kod zaten kullanılıyor.'); return; }
+    kodKaydet(yeni); alert('Kod değişti. Diğer cihazlarda yeni kodu gir.'); ciz();
+  }catch(e){ alert('Sunucuya ulaşılamadı, internet bağlantısını kontrol et.'); }
+}
 // Diğer cihazlardaki değişiklikleri çek (şef siparişleri görsün)
 setInterval(async()=>{
   if(!U||DEMO||!RKOD||bekleyen>0) return;
@@ -562,7 +580,7 @@ function adminYetki(){
   return db.kullanicilar.map(u=>`<div class="liste"><div class="ad" style="cursor:default;display:block"><b>${esc(u.ad)}</b> <span class="kucuk">${u.rol==='şef'?'Şef: her yetki açık':''}</span><div style="margin-top:6px">${['iptal','transfer','gutschein'].map(k=>`<label style="display:inline-block;margin-right:12px"><input type="checkbox" data-a="yetki-chk" data-v="${esc(u.no)}|${k}" ${u.rol==='şef'||(u.yetki&&u.yetki[k])?'checked':''} ${u.rol==='şef'?'disabled':''}> ${k}</label>`).join('')}</div></div></div>`).join('')||'<p class="bos">Kullanıcı yok</p>';
 }
 function adminAyar(){
-  return `<div class="bolum">Restoran adı (fiş üstü)</div><input id="ayR" value="${esc(db.ayar.restoran)}"><div class="bolum">Alt yazı</div><input id="ayA" value="${esc(db.ayar.alt)}"><div class="bolum">Yazıcı IP</div><input id="ayY" value="${esc(db.ayar.yaziciIp||'')}" placeholder="192.168.1.50"><div class="satirli"><button data-a="ayar-kaydet">Kaydet</button></div><p class="kucuk">Yazıcıya gerçek çıktı için yerel yardımcı gerekir. Bu sürümde sadece IP kaydedilir.</p>`;
+  return `<div class="bolum">Restoran adı (fiş üstü)</div><input id="ayR" value="${esc(db.ayar.restoran)}"><div class="bolum">Alt yazı</div><input id="ayA" value="${esc(db.ayar.alt)}"><div class="bolum">Yazıcı IP</div><input id="ayY" value="${esc(db.ayar.yaziciIp||'')}" placeholder="192.168.1.50"><div class="satirli"><button data-a="ayar-kaydet">Kaydet</button></div><p class="kucuk">Yazıcıya gerçek çıktı için yerel yardımcı gerekir. Bu sürümde sadece IP kaydedilir.</p><div class="bolum">Restoran kodunu değiştir</div><input id="ayS" type="password" placeholder="Sahip şifresi (ilk kez belirlersin, en az 6 karakter)"><input id="ayK" placeholder="Yeni restoran kodu"><div class="satirli"><button data-a="ayar-kod">Kodu değiştir</button></div><p class="kucuk">Verilerin yeni koda taşınır, eski kod artık çalışmaz. Diğer cihazlarda yeni kodu girmen gerekir.</p>`;
 }
 function adminGunluk(){
   const L=db.log;
@@ -617,6 +635,7 @@ function adminEylem(a,v,el){
     case 'yetki-chk': {
       const [no,k]=v.split('|'); const u=db.kullanicilar.find(x=>x.no===no);
       if(u){ u.yetki=u.yetki||{}; u.yetki[k]=el.checked; kaydet(); } return; }
+    case 'ayar-kod': kodDegistir(); return;
     case 'ayar-kaydet':
       db.ayar.restoran=$('#ayR').value.trim()||db.ayar.restoran;
       db.ayar.alt=$('#ayA').value.trim();
