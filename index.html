@@ -18,6 +18,7 @@ header .baslik small{display:block;font-size:10px;letter-spacing:1px;font-weight
 main{flex:1;min-height:0;padding:10px 10px 6px;overflow:auto}
 main input,main select,main textarea{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border:1px solid #bbb;border-radius:8px;margin:4px 0}
 .guncelle{position:relative}
+.cagri{position:fixed;right:14px;bottom:14px;z-index:5;min-height:52px;padding:0 16px;border-radius:26px;background:#E53935;color:#fff;border:0;font-weight:800;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .nokta{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#E53935;box-shadow:0 0 0 2px #fff}
 .tabs{position:sticky;bottom:0;display:flex;background:#fff;border-top:3px solid var(--kirmizi);z-index:4}
 .tabs button{flex:1;padding:16px 2px;border:0;border-right:1px solid #f5c;background:#fff;cursor:pointer;font-size:13.5px;color:#333}
@@ -126,7 +127,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-11';
+const SURUM='2026.12.22-12';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -301,6 +302,7 @@ function ciz(){
   let body='', alt='';
   if(!acik) sekme='ana';
   hazirBildir();
+  cagriBildir();
   if(!U) body=girisHtml();
   else if(U.admin) body=adminHtml();
   else if(U.rol==='mutfak') body=mutfakHtml();
@@ -318,30 +320,68 @@ const GRUP={menu:0,icecek:1,tatli:2,diger:3};
 function grupDegeri(kod){ const u=db.urunler.find(x=>x.kod===kod); const c=u&&db.kategoriler.find(x=>x.id===u.kat); return c?(GRUP[c.sekme]??3):3; }
 // Mutfak / yazıcı ekranı
 let mutSayac=-1, wakeKilit=null;
-function satirlarHtml(kalemler){
+function satirlarHtml(kalemler,px){
+  px=px||17;
   const sirali=[...kalemler].sort((a,b)=>(a.grup??0)-(b.grup??0));
   let onceki=null;
   return sirali.map(k=>{
     const g=k.grup??0;
     const ayir=(onceki!==null && g!==onceki)?'<hr style="border:0;border-top:3px dashed #B26A00;margin:8px 0">':'';
     onceki=g;
-    return ayir+`<div style="font-size:17px;margin:4px 0">${k.adet} × ${esc(k.ad)}${k.not?`<br><i style="color:#B26A00;font-weight:700">${esc(k.not)}</i>`:''}</div>`;
+    return ayir+`<div style="font-size:${px}px;margin:4px 0">${k.adet} × ${esc(k.ad)}${k.not?`<br><i style="color:#B26A00;font-weight:700">${esc(k.not)}</i>`:''}</div>`;
   }).join('');
 }
+let mutSecili=null;
 function mutfakHtml(){
-  const L=(db.siparisler||[]).filter(s=>!s.hazir);
+  const L=mutAcik();
   if(mutSayac>=0 && L.length>mutSayac) bip(true);
   mutSayac=L.length;
+  const cagriTusu='<button class="cagri" data-a="cagri-ac">🔔 Garsonu çağır</button>';
+  if(mutSecili){
+    const s=(db.siparisler||[]).find(x=>x.id===mutSecili);
+    if(s && !s.hazir){
+      const saat=new Date(s.zaman).toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});
+      return `<button class="dugme" style="width:100%;min-height:44px;margin-bottom:8px" data-a="mut-geri">← Listeye dön</button>`
+        +`<div style="border:2px solid var(--sari);border-radius:12px;padding:14px;background:#fffbe0;color:#222">`
+        +`<div style="font-weight:800;font-size:26px">Masa ${esc(s.masa)}</div><div style="font-size:14px;margin-bottom:8px">${esc(s.kisi)} · ${saat}</div>`
+        +satirlarHtml(s.kalemler,22)
+        +`<button class="ok" style="min-height:64px;width:100%;font-size:22px;margin-top:12px" data-a="mut-hazir" data-v="${esc(s.id)}">Hazır</button></div>`+cagriTusu;
+    }
+    mutSecili=null;
+  }
   let h=`<div class="bolum">Mutfak · Bekleyen siparişler (${L.length})</div>`;
-  if(!L.length) return h+'<p class="bos">Bekleyen sipariş yok.</p>';
+  if(!L.length) h+='<p class="bos">Bekleyen sipariş yok.</p>';
   L.forEach(s=>{
     const saat=new Date(s.zaman).toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});
-    h+=`<div style="border:2px solid var(--sari);border-radius:10px;padding:10px;margin-bottom:10px;background:#fffbe0;color:#222">`
-      +`<div style="font-weight:800;font-size:18px">Masa ${esc(s.masa)} <span style="font-size:13px;font-weight:600">· ${esc(s.kisi)} · ${saat}</span></div>`
-      +satirlarHtml(s.kalemler)
-      +`<div style="margin-top:8px"><button class="ok" style="min-height:52px;width:100%;font-size:18px" data-a="mut-hazir" data-v="${esc(s.id)}">Hazır</button></div></div>`;
+    h+=`<button data-a="mut-ac" data-v="${esc(s.id)}" style="display:block;width:100%;text-align:left;border:2px solid var(--sari);border-radius:10px;padding:12px;margin-bottom:10px;background:#fffbe0;color:#222;font-size:16px">`
+      +`<b style="font-size:20px">Masa ${esc(s.masa)}</b> <span style="font-size:13px">· ${esc(s.kisi)} · ${saat}</span>`
+      +`<div style="font-size:14px;margin-top:4px">${s.kalemler.map(k=>k.adet+' × '+esc(k.ad)).join(', ')}</div></button>`;
   });
-  return h;
+  return h+cagriTusu;
+}
+function cagriAc(){
+  const personel=db.kullanicilar.filter(u=>u.rol!=='mutfak');
+  if(!personel.length){ alert('Çağrılacak kullanıcı yok'); return; }
+  modal('Garsonu çağır','<p class="kucuk">Seçtiğin kişinin telefonunda titreşim ve ses çalar. Kişinin uygulaması açık olmalı.</p>',
+    personel.map(u=>({ad:u.ad+' ('+u.no+')',f:()=>{ cagriGonder(u.no); }})).concat([{ad:'İptal'}]),true);
+}
+function cagriGonder(no){
+  db.cagrilar=db.cagrilar||[];
+  db.cagrilar.push({id:newLid(),zaman:Date.now(),kime:no,kisi:'Mutfak'});
+  if(db.cagrilar.length>100) db.cagrilar=db.cagrilar.slice(-100);
+  kaydet();
+  alert('Çağrı gönderildi');
+}
+// Garson: mutfak çağırınca titreşim + ses + üstte yazı
+function cagriBildir(){
+  if(!U||U.admin||U.rol==='mutfak') return;
+  let son=0;
+  try{ son=+localStorage.getItem('servio_cagri_son')||0; if(!son){ son=Date.now(); localStorage.setItem('servio_cagri_son',String(son)); } }catch(e){}
+  const yeni=(db.cagrilar||[]).filter(c=>c.kime===U.no && c.zaman>son);
+  if(!yeni.length) return;
+  try{ localStorage.setItem('servio_cagri_son',String(Math.max(...yeni.map(c=>c.zaman)))); }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate([800,300,800,300,800]); }catch(e){}
+  bip(true,'📣 Mutfak seni çağırıyor');
 }
 // Yeni sipariş sesi (iki ton) ve üstte bildirim
 function bip(banner,metin){
@@ -802,7 +842,10 @@ function eylem(a,v,el){
     case 'geri': geri(); return;
     case 'menu': menuAc(); return;
     case 'sekme': sekme=v; kat=null; mod=null; sel={}; ciz(); return;
-    case 'mut-hazir': { const x=(db.siparisler||[]).find(y=>y.id===v); if(x){ x.hazir=true; x.hazirZaman=Date.now(); kaydet(); } ciz(); return; }
+    case 'mut-hazir': { const x=(db.siparisler||[]).find(y=>y.id===v); if(x){ x.hazir=true; x.hazirZaman=Date.now(); kaydet(); } mutSecili=null; ciz(); return; }
+    case 'mut-ac': mutSecili=v; ciz(); return;
+    case 'mut-geri': mutSecili=null; ciz(); return;
+    case 'cagri-ac': cagriAc(); return;
     case 'masa-sor': masaSor(); return;
     case 'masa-ac': masaAc(v); return;
     case 'kat-ac': kat=v; ciz(); return;
