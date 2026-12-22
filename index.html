@@ -127,7 +127,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-20';
+const SURUM='2026.12.22-21';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -680,7 +680,7 @@ function oturumAc(u){ U=u; ekranGiris=false; acik=null; mod=null; sel={}; sekme=
 
 function girisEylem(v){
   if(v==='don'){ ekranGiris=false; ciz(); return; }
-  if(v==='kes'){ cikis(); return; }
+  if(v==='kes'){ try{ localStorage.removeItem('servio_son'); }catch(e){} cikis(); return; }
   if(v==='son'){ const s=sonGiris(); if(s) girisDene(s.rk,s.no,s.pin,false); return; }
   if(v==='giris'){
     modal('Giriş',inp('rk','Restoran kodu','text',RKOD)+inp('no','Kullanıcı no','tel',undefined,3)+inp('pin','Şifre','password',undefined,4),[
