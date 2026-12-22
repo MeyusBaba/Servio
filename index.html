@@ -123,6 +123,12 @@ function tohum(){
 }
 let db=null;
 dbYukle(false);
+// Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
+const SURUM='2026.12.22-4';
+try{
+  const onceki=localStorage.getItem('servio_surum');
+  if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
+}catch(e){}
 // Gerçek veri ve demo verisi ayrı tutulur; demo bağımsız bir alan
 function dbYukle(demo){
   KEY=demo?KEY_DEMO:KEY_GERCEK; DEMO=!!demo;
@@ -282,7 +288,7 @@ function altSekme(liste,aktif,a){
 }
 
 function girisHtml(){
-  return `<div class="izgara" style="grid-template-columns:1fr 1fr;margin-top:20px">
+  return `<p class="kucuk" style="text-align:center;margin:8px 0 0">Sürüm ${SURUM}</p><div class="izgara" style="grid-template-columns:1fr 1fr;margin-top:12px">
   <button class="masa" data-a="giris" data-v="giris"><b>Giriş</b><small>Kullanıcı ve şifre</small></button>
   <button class="masa" data-a="giris" data-v="demo"><b>Demo</b><small>Hazır kullanıcı</small></button>
   <button class="masa" data-a="giris" data-v="yonetici"><b>Yönetici</b><small>Ayar paneli</small></button>
@@ -699,7 +705,7 @@ function eylem(a,v,el){
   switch(a){
     case 'giris': girisEylem(v); return;
     case 'mnu': mnuCalistir(v); return;
-    case 'guncelle': location.reload(); return;
+    case 'guncelle': location.replace(location.pathname+'?v='+Date.now()); return;
     case 'geri': geri(); return;
     case 'menu': menuAc(); return;
     case 'sekme': sekme=v; kat=null; mod=null; sel={}; ciz(); return;
