@@ -126,7 +126,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-10';
+const SURUM='2026.12.22-11';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -313,8 +313,21 @@ function ciz(){
   if(U&&(U.admin||(acik&&!mnuSayfa))) h+= U.admin ? altSekme(ADMIN_SEKMELER,aSekme,'asekme') : altSekme(SEKMELER,sekme,'sekme');
   $('#app').innerHTML=h;
 }
+// Sıralama grubu: ana yemekler (0), içecekler (1), tatlılar (2), diğer (3)
+const GRUP={menu:0,icecek:1,tatli:2,diger:3};
+function grupDegeri(kod){ const u=db.urunler.find(x=>x.kod===kod); const c=u&&db.kategoriler.find(x=>x.id===u.kat); return c?(GRUP[c.sekme]??3):3; }
 // Mutfak / yazıcı ekranı
 let mutSayac=-1, wakeKilit=null;
+function satirlarHtml(kalemler){
+  const sirali=[...kalemler].sort((a,b)=>(a.grup??0)-(b.grup??0));
+  let onceki=null;
+  return sirali.map(k=>{
+    const g=k.grup??0;
+    const ayir=(onceki!==null && g!==onceki)?'<hr style="border:0;border-top:3px dashed #B26A00;margin:8px 0">':'';
+    onceki=g;
+    return ayir+`<div style="font-size:17px;margin:4px 0">${k.adet} × ${esc(k.ad)}${k.not?`<br><i style="color:#B26A00;font-weight:700">${esc(k.not)}</i>`:''}</div>`;
+  }).join('');
+}
 function mutfakHtml(){
   const L=(db.siparisler||[]).filter(s=>!s.hazir);
   if(mutSayac>=0 && L.length>mutSayac) bip(true);
@@ -325,7 +338,7 @@ function mutfakHtml(){
     const saat=new Date(s.zaman).toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});
     h+=`<div style="border:2px solid var(--sari);border-radius:10px;padding:10px;margin-bottom:10px;background:#fffbe0;color:#222">`
       +`<div style="font-weight:800;font-size:18px">Masa ${esc(s.masa)} <span style="font-size:13px;font-weight:600">· ${esc(s.kisi)} · ${saat}</span></div>`
-      +s.kalemler.map(k=>`<div style="font-size:17px;margin:4px 0">${k.adet} × ${esc(k.ad)}${k.not?`<br><i style="color:#B26A00;font-weight:700">${esc(k.not)}</i>`:''}</div>`).join('')
+      +satirlarHtml(s.kalemler)
       +`<div style="margin-top:8px"><button class="ok" style="min-height:52px;width:100%;font-size:18px" data-a="mut-hazir" data-v="${esc(s.id)}">Hazır</button></div></div>`;
   });
   return h;
@@ -482,7 +495,7 @@ function siparisGonder(){
   const m=db.masalar[acik];
   if(!m||!m.kalemler.length){ alert('Masa boş, gönderilecek ürün yok'); return; }
   m.gonderildi=Date.now();
-  const yeniKal=m.kalemler.map(k=>({ad:k.ad,adet:k.adet-(k.gon||0),not:k.not||''})).filter(k=>k.adet>0);
+  const yeniKal=m.kalemler.map(k=>({ad:k.ad,adet:k.adet-(k.gon||0),not:k.not||'',grup:grupDegeri(k.kod)})).filter(k=>k.adet>0);
   if(yeniKal.length){ db.siparisler=db.siparisler||[]; db.siparisler.push({id:newLid(),zaman:Date.now(),masa:acik,kisi:U.ad||U.no,garson:U.no,kalemler:yeniKal,hazir:false}); if(db.siparisler.length>300) db.siparisler=db.siparisler.slice(-300); }
   m.kalemler.forEach(k=>{ k.gon=k.adet; k.ek=false; });
   kaydet();
