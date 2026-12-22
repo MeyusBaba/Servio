@@ -285,6 +285,7 @@ function modal(baslik,govde,dugmeler,liste){
 let mnuSayfa=false;
 function ciz(){
   let body='', alt='';
+  if(!acik) sekme='ana';
   if(!U) body=girisHtml();
   else if(U.admin) body=adminHtml();
   else if(mnuSayfa&&acik) body=menuSayfaHtml();
@@ -293,7 +294,7 @@ function ciz(){
   else body=masalarHtml();
   let h=`<header>${U?'<button class="geri" data-a="geri">↩</button>':'<span style="min-width:44px"></span>'}<div class="baslik">${esc(db.ayar.restoran.toUpperCase())}<small>${esc(db.ayar.alt)}</small></div>${U?'<button class="menu" data-a="menu">⋮</button>':'<button class="guncelle" data-a="guncelle" title="Güncelle">⟳</button>'}</header><main>${body}</main>`;
   if(alt) h+=`<div class="altarama">${alt}</div>`;
-  if(U&&!(mnuSayfa&&acik)) h+= U.admin ? altSekme(ADMIN_SEKMELER,aSekme,'asekme') : altSekme(SEKMELER,sekme,'sekme');
+  if(U&&(U.admin||(acik&&!mnuSayfa))) h+= U.admin ? altSekme(ADMIN_SEKMELER,aSekme,'asekme') : altSekme(SEKMELER,sekme,'sekme');
   $('#app').innerHTML=h;
 }
 function altSekme(liste,aktif,a){
