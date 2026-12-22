@@ -127,7 +127,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-21';
+const SURUM='2026.12.22-22';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -432,7 +432,7 @@ function girisHtml(){
     : (sonGiris()
       ? `<button class="masa" data-a="giris" data-v="son"><b>Giriş yap</b><small>${esc(sonGiris().no)} numaralı kullanıcı</small></button>`
       : `<button class="masa" data-a="giris" data-v="giris"><b>Giriş</b><small>Kullanıcı ve şifre</small></button>`);
-  const demo = U ? '' : `<button class="masa" data-a="giris" data-v="demo"><b>Demo</b><small>Hazır kullanıcı</small></button>`;
+  const demo = `<button class="masa" data-a="giris" data-v="demo"><b>Demo</b><small>Hazır kullanıcı</small></button>`;
   const kes = U ? `<button class="dugme tehlike" data-a="giris" data-v="kes" style="margin-top:14px;width:100%">Bağlantıyı kes</button>` : '';
   return `<div class="izgara" style="grid-template-columns:1fr 1fr;margin-top:20px">
   ${ilk}
