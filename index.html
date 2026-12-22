@@ -188,7 +188,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-51';
+const SURUM='2026.12.22-52';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -608,11 +608,18 @@ function masaAc(no){
   const m=db.masalar[no];
   if(m && m.sahip!==U.no && U.rol!=='şef'){ alert('Bu masa zaten mevcut (açan: '+sahipAd(m.sahip)+')'); return; }
   if(!m){ db.masalar[no]={sahip:U.no,kalemler:[]}; kaydet(); }
+  // Önceki masada gönderilmemiş ürün varsa, başka masaya geçince otomatik gönderilir
+  const onceki=acik||sonMasa;
+  if(onceki && onceki!==no && bekleyenVar(onceki) && db.masalar[onceki].sahip===U.no){ acik=onceki; siparisGonder(); }
+  sonMasa=null;
   acik=no; sel={}; mod=null; kat=null; sekme='ana';
   ciz();
 }
+let sonMasa=null;
+function bekleyenVar(no){ const m=db.masalar[no]; return !!(m&&m.kalemler&&m.kalemler.some(k=>k.adet>(k.gon||0))); }
 function masadanCik(){
   if(acik && db.masalar[acik] && !db.masalar[acik].kalemler.length) delete db.masalar[acik];
+  sonMasa=acik;
   kaydet(); acik=null; mod=null; sel={}; sekme='ana'; kat=null; ciz();
 }
 function urunEkle(kod){
