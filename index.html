@@ -182,7 +182,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-26';
+const SURUM='2026.12.22-27';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -397,7 +397,12 @@ function satirlarHtml(kalemler,px){
   }).join('');
 }
 let mutSecili=null;
-function mutAcik(){ return (db.siparisler||[]).filter(s=>!s.hazir); }
+// İstasyonlar: her kategori bir istasyona gider; mutfak kullanıcısı kendi istasyonunun siparişlerini görür
+function istList(){ return (db.istasyonlar&&db.istasyonlar.length)?db.istasyonlar:['Mutfak','Bar']; }
+function katIst(c){ return c ? (c.ist || (c.sekme==='icecek'?'Bar':'Mutfak')) : 'Mutfak'; }
+function istasyonDegeri(kod){ const u=db.urunler.find(x=>x.kod===kod); return katIst(u&&db.kategoriler.find(c=>c.id===u.kat)); }
+function mutIst(){ return (U&&U.rol==='mutfak'&&U.ist&&U.ist!=='Hepsi')?U.ist:null; }
+function mutAcik(){ const ist=mutIst(); return (db.siparisler||[]).filter(s=>!s.hazir && (!ist || (s.ist||'Mutfak')===ist)); }
 function mutfakHtml(){
   const L=mutAcik();
   if(mutSayac>=0 && L.length>mutSayac) bip(true);
@@ -610,8 +615,13 @@ function siparisGonder(){
   const m=db.masalar[acik];
   if(!m||!m.kalemler.length){ alert('Masa boş, gönderilecek ürün yok'); return; }
   m.gonderildi=Date.now();
-  const yeniKal=m.kalemler.map(k=>({ad:k.ad,adet:k.adet-(k.gon||0),not:k.not||'',grup:grupDegeri(k.kod)})).filter(k=>k.adet>0);
-  if(yeniKal.length){ db.siparisler=db.siparisler||[]; db.siparisler.push({id:newLid(),zaman:Date.now(),masa:acik,kisi:U.ad||U.no,garson:U.no,kalemler:yeniKal,hazir:false}); if(db.siparisler.length>300) db.siparisler=db.siparisler.slice(-300); }
+  const yeniKal=m.kalemler.map(k=>({ad:k.ad,adet:k.adet-(k.gon||0),not:k.not||'',grup:grupDegeri(k.kod),ist:istasyonDegeri(k.kod)})).filter(k=>k.adet>0);
+  // Siparişi istasyonlara böl: her istasyon kendi siparişini alır
+  const gruplar={};
+  yeniKal.forEach(k=>{ (gruplar[k.ist]=gruplar[k.ist]||[]).push(k); });
+  db.siparisler=db.siparisler||[];
+  Object.entries(gruplar).forEach(([ist,kl])=>{ db.siparisler.push({id:newLid(),zaman:Date.now(),masa:acik,kisi:U.ad||U.no,garson:U.no,kalemler:kl,hazir:false,ist}); });
+  if(db.siparisler.length>300) db.siparisler=db.siparisler.slice(-300);
   m.kalemler.forEach(k=>{ k.gon=k.adet; k.ek=false; });
   kaydet();
   acik=null; mod=null; sel={}; kat=null; sekme='ana';
@@ -799,7 +809,7 @@ function adminHtml(){
 }
 function adminMenu(){
   if(aKat) return adminKatDetay();
-  let h='<div class="satirli"><button data-a="kat-yeni">+ Kategori</button></div>';
+  let h='<div class="satirli"><button data-a="kat-yeni">+ Kategori</button><button data-a="ist-yeni">+ İstasyon</button></div>';
   for(const [sk,ad] of SEKMELER.slice(1)){
     h+=`<div class="bolum">${ad}</div>`;
     const kl=db.kategoriler.filter(k=>k.sekme===sk);
@@ -811,7 +821,7 @@ function adminMenu(){
 function adminKatDetay(){
   const k=db.kategoriler.find(x=>x.id===aKat);
   if(!k){ aKat=null; return adminMenu(); }
-  let h=`<button class="dugme" style="width:100%;min-height:44px" data-a="akat-geri">← ${esc(k.ad)}</button><div class="satirli"><button data-a="urun-yeni">+ Ürün ekle</button><button data-a="kat-sil">Kategoriyi sil</button></div>`;
+  let h=`<button class="dugme" style="width:100%;min-height:44px" data-a="akat-geri">← ${esc(k.ad)}</button><div class="bolum">İstasyon</div><div class="satirli">${istList().map(s=>`<button class="${katIst(k)===s?'ok':''}" data-a="kat-ist" data-v="${esc(k.id)}|${esc(s)}">${esc(s)}</button>`).join('')}</div><div class="satirli"><button data-a="urun-yeni">+ Ürün ekle</button><button data-a="kat-sil">Kategoriyi sil</button></div>`;
   db.urunler.filter(u=>u.kat===k.id).forEach(u=>{
     h+=`<div class="satir"><div class="ad" style="cursor:default"><span>${esc(u.ad)} <span class="kucuk">kod ${esc(u.kod)}</span></span><span class="f">${TL(u.fiyat)}</span></div><button class="kalem" data-a="urun-sil" data-v="${esc(u.kod)}" title="Sil">🗑</button></div>`;
   });
@@ -869,6 +879,12 @@ function adminEylem(a,v,el){
           db.kategoriler.push({id:'k'+Date.now(),ad,sekme:r.querySelector('#sek').value}); kaydet(); ciz(); }},
         {ad:'İptal'}]); return;
     case 'kat-duz': aKat=v; ciz(); return;
+    case 'kat-ist': { const [id,s]=String(v).split('|'); const c=db.kategoriler.find(x=>x.id===id); if(c){ c.ist=s; kaydet(); ciz(); } return; }
+    case 'ist-yeni':
+      modal('Yeni istasyon',inp('ad','İstasyon adı'),[
+        {ad:'Ekle',cls:'ok',f:r=>{ const ad=r.querySelector('#ad').value.trim(); if(!ad){ alert('Ad gir'); return false; }
+          db.istasyonlar=istList().slice(); if(!db.istasyonlar.includes(ad)) db.istasyonlar.push(ad); kaydet(); ciz(); }},
+        {ad:'İptal'}]); return;
     case 'akat-geri': aKat=null; ciz(); return;
     case 'kat-sil': {
       if(db.urunler.some(u=>u.kat===aKat)){ alert('Önce kategorideki ürünleri sil'); return; }
@@ -901,15 +917,17 @@ function adminEylem(a,v,el){
 }
 function kulForm(u){
   const yeni=!u;
-  const rol=`<label>Rol<select id="rol"><option value="garson" ${u&&u.rol==='garson'?'selected':''}>Garson</option><option value="şef" ${u&&u.rol==='şef'?'selected':''}>Şef</option><option value="mutfak" ${u&&u.rol==='mutfak'?'selected':''}>Mutfak (yazıcı ekranı)</option></select></label>`;
+  const istSecim=['Hepsi',...istList()].map(s=>`<option value="${esc(s)}" ${((u&&u.ist)||'Hepsi')===s?'selected':''}>${esc(s)}</option>`).join('');
+  const rol=`<label>Rol<select id="rol"><option value="garson" ${u&&u.rol==='garson'?'selected':''}>Garson</option><option value="şef" ${u&&u.rol==='şef'?'selected':''}>Şef</option><option value="mutfak" ${u&&u.rol==='mutfak'?'selected':''}>Mutfak (yazıcı ekranı)</option></select></label><label>Mutfak istasyonu (sadece mutfak rolü)<select id="ist">${istSecim}</select></label>`;
   const dugmeler=[{ad:'Kaydet',cls:'ok',f:r=>{
       const no=r.querySelector('#no').value.trim(), ad=r.querySelector('#ad').value.trim(), pin=r.querySelector('#pin').value.trim(), rl=r.querySelector('#rol').value;
       if(!no||!ad){ alert('No ve ad gir'); return false; }
       if(no===ADMIN_NO){ alert('Bu no yönetici için ayrılmış'); return false; }
       if(!/^\d{4}$/.test(pin)){ alert('Şifre 4 haneli rakam olmalı'); return false; }
       if(db.kullanicilar.some(x=>x.no===no&&x!==u)){ alert('Bu kullanıcı no zaten var'); return false; }
-      if(u){ u.no=no; u.ad=ad; u.pin=pin; u.rol=rl; }
-      else db.kullanicilar.push({no,ad,pin,rol:rl,yetki:{iptal:false,transfer:false,gutschein:false}});
+      const ist=r.querySelector('#ist')?r.querySelector('#ist').value:'Hepsi';
+      if(u){ u.no=no; u.ad=ad; u.pin=pin; u.rol=rl; u.ist=ist; }
+      else db.kullanicilar.push({no,ad,pin,rol:rl,ist,yetki:{iptal:false,transfer:false,gutschein:false}});
       kaydet(); ciz(); }},
     {ad:'İptal'}];
   if(!yeni) dugmeler.splice(1,0,{ad:'Sil',cls:'tehlike',f:()=>{
