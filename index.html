@@ -182,7 +182,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-33';
+const SURUM='2026.12.22-35';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -360,6 +360,7 @@ let mnuSayfa=false;
 let araSayfa=false;
 let ekranGiris=false; // oturum açık kalır; bu bayrak giriş ekranını gösterir
 let mutfakModu=false; // giriş ekranındaki "Sipariş ekranı": giriş yapmadan mutfak siparişlerini gösterir
+let mutFiltre=null; // sipariş ekranında seçilen bölüm (null = tümü)
 function ciz(){
   let body='', alt='';
   if(!acik){ sekme='ana'; araSayfa=false; }
@@ -374,7 +375,7 @@ function ciz(){
   else if(sekme!=='ana') body=katHtml();
   else if(acik){ const p=masaHtml().split('<!--ALT-->'); body=p[0]; alt=(p[1]||'')+aramaHtml(); }
   else body=masalarHtml();
-  let h=`<header><div class="solust">${(U&&!ekranGiris)||mutfakModu?'<button class="geri" data-a="geri">↩</button>':''}<button class="dil" data-a="dil" title="Dil">🌐</button></div><div class="baslik">${esc(db.ayar.restoran.toUpperCase())}<small>${esc(db.ayar.alt)}</small></div>${U&&!ekranGiris?'<button class="menu" data-a="menu">⋮</button>':`<button class="guncelle" data-a="guncelle" title="Güncelle">⟳${(yeniSurum&&yeniSurum!==SURUM)?'<span class="nokta"></span>':''}</button>`}</header><main>${body}</main>`;
+  let h=`<header><div class="solust">${(U&&!ekranGiris)||mutfakModu?'<button class="geri" data-a="geri">↩</button>':''}<button class="dil" data-a="dil" title="Dil">🌐</button></div><div class="baslik">${esc(db.ayar.restoran.toUpperCase())}<small>${esc(db.ayar.alt)}</small></div>${U&&!ekranGiris?'<button class="menu" data-a="menu">⋮</button>':mutfakModu?'<span style="min-width:44px"></span>':`<button class="guncelle" data-a="guncelle" title="Güncelle">⟳${(yeniSurum&&yeniSurum!==SURUM)?'<span class="nokta"></span>':''}</button>`}</header><main>${body}</main>`;
   if(alt) h+=`<div class="altarama">${alt}</div>`;
   if(U&&!ekranGiris&&!mutfakModu&&(U.admin||(acik&&!mnuSayfa&&!araSayfa))) h+= U.admin ? altSekme(ADMIN_SEKMELER,aSekme,'asekme') : altSekme(SEKMELER,sekme,'sekme');
   $('#app').innerHTML=h;
@@ -403,7 +404,7 @@ function istList(){ return db.istasyonlar||[]; }
 function katIstler(c){ if(c&&Array.isArray(c.istler)&&c.istler.length) return c.istler; if(c&&c.ist) return [c.ist]; return ['Genel']; }
 function istasyonDegeri(kod){ const u=db.urunler.find(x=>x.kod===kod); return katIstler(u&&db.kategoriler.find(c=>c.id===u.kat)); }
 function mutIst(){ return (U&&U.rol==='mutfak'&&U.ist&&U.ist!=='Hepsi')?U.ist:null; }
-function mutAcik(){ const ist=mutIst(); return (db.siparisler||[]).filter(s=>!s.hazir && (!ist || (s.ist||'Mutfak')===ist)); }
+function mutAcik(){ const ist=mutFiltre||mutIst(); return (db.siparisler||[]).filter(s=>!s.hazir && (!ist || (s.ist||'Mutfak')===ist)); }
 function mutfakHtml(){
   const L=mutAcik();
   if(mutSayac>=0 && L.length>mutSayac) bip(true);
@@ -421,7 +422,8 @@ function mutfakHtml(){
     }
     mutSecili=null;
   }
-  let h=`<div class="bolum">Mutfak · Bekleyen siparişler (${L.length})</div>`;
+  // Üstte bölüm filtresi: Tümü veya tek bir bölüm
+  let h=`<div class="bolum">Mutfak · Bekleyen siparişler (${L.length})</div><div class="satirli" style="flex-wrap:wrap">${['tum',...istList()].map(k=>`<button class="${((mutFiltre||'tum')===k)?'ok':''}" data-a="mut-filtre" data-v="${esc(k)}">${esc(k==='tum'?'Tümü':k)}</button>`).join('')}</div>`;
   if(!L.length) h+='<p class="bos">Bekleyen sipariş yok.</p>';
   L.forEach(s=>{
     const saat=new Date(s.zaman).toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});
@@ -992,6 +994,7 @@ function eylem(a,v,el){
     case 'mut-hazir': { const x=(db.siparisler||[]).find(y=>y.id===v); if(x){ x.hazir=true; x.hazirZaman=Date.now(); kaydet(); } mutSecili=null; ciz(); return; }
     case 'mut-ac': mutSecili=v; ciz(); return;
     case 'mut-geri': mutSecili=null; ciz(); return;
+    case 'mut-filtre': mutFiltre=(v==='tum'?null:v); mutSecili=null; ciz(); return;
     case 'cagri-ac': cagriAc(); return;
     case 'masa-sor': masaSor(); return;
     case 'masa-ac': masaAc(v); return;
