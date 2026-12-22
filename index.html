@@ -127,7 +127,7 @@ function tohum(){
 let db=null;
 dbYukle(false);
 // Sürüm: güncelleme gelince sayfa açılışında "Güncellendi" penceresi çıkar
-const SURUM='2026.12.22-16';
+const SURUM='2026.12.22-17';
 try{
   const onceki=localStorage.getItem('servio_surum');
   if(onceki!==SURUM){ localStorage.setItem('servio_surum',SURUM); if(onceki) setTimeout(()=>modal('Servio','<p>Güncellendi. Sürüm: '+SURUM+'</p>',[{ad:'Tamam',cls:'ok'}]),400); }
@@ -298,21 +298,23 @@ function modal(baslik,govde,dugmeler,liste){
 
 // Ekran çizimi
 let mnuSayfa=false;
+let araSayfa=false;
 function ciz(){
   let body='', alt='';
-  if(!acik) sekme='ana';
+  if(!acik){ sekme='ana'; araSayfa=false; }
   hazirBildir();
   cagriBildir();
   if(!U) body=girisHtml();
   else if(U.admin) body=adminHtml();
   else if(U.rol==='mutfak') body=mutfakHtml();
+  else if(araSayfa&&acik) body=araSayfaHtml();
   else if(mnuSayfa&&acik) body=menuSayfaHtml();
   else if(sekme!=='ana') body=katHtml();
   else if(acik){ const p=masaHtml().split('<!--ALT-->'); body=p[0]; alt=(p[1]||'')+aramaHtml(); }
   else body=masalarHtml();
   let h=`<header>${U?'<button class="geri" data-a="geri">↩</button>':'<span style="min-width:44px"></span>'}<div class="baslik">${esc(db.ayar.restoran.toUpperCase())}<small>${esc(db.ayar.alt)}</small></div>${U?'<button class="menu" data-a="menu">⋮</button>':`<button class="guncelle" data-a="guncelle" title="Güncelle">⟳${(yeniSurum&&yeniSurum!==SURUM)?'<span class="nokta"></span>':''}</button>`}</header><main>${body}</main>`;
   if(alt) h+=`<div class="altarama">${alt}</div>`;
-  if(U&&(U.admin||(acik&&!mnuSayfa))) h+= U.admin ? altSekme(ADMIN_SEKMELER,aSekme,'asekme') : altSekme(SEKMELER,sekme,'sekme');
+  if(U&&(U.admin||(acik&&!mnuSayfa&&!araSayfa))) h+= U.admin ? altSekme(ADMIN_SEKMELER,aSekme,'asekme') : altSekme(SEKMELER,sekme,'sekme');
   $('#app').innerHTML=h;
 }
 // Sıralama grubu: ana yemekler (0), içecekler (1), tatlılar (2), diğer (3)
@@ -543,17 +545,27 @@ function siparisGonder(){
   acik=null; mod=null; sel={}; kat=null; sekme='ana';
   ciz();
 }
+// Ürün arama: tam sayfa olarak açılır, arama kutusu üstte, sonuçlar altta
 function araAc(){
   if(!acik){ alert('Önce masa aç'); return; }
-  const bg=modal('Ürün ara','<input id="q" placeholder="Ürün adı yaz (A, Ad, Adana…)" autocomplete="off"><div id="sonuc" style="margin-top:8px"></div>',[{ad:'Kapat'}]);
-  const q=bg.querySelector('#q'), out=bg.querySelector('#sonuc');
-  const goster=()=>{
-    const s=q.value.trim().toLocaleLowerCase('tr');
-    const liste=s?db.urunler.filter(u=>u.ad.toLocaleLowerCase('tr').startsWith(s)):db.urunler;
-    out.innerHTML=liste.map(u=>`<button class="urun" data-a="urun-ekle" data-v="${esc(u.kod)}"><span>${esc(u.ad)}</span><b>${TL(u.fiyat)}</b></button>`).join('')||'<p class="bos">Bulunamadı</p>';
-  };
-  q.addEventListener('input',goster); goster();
+  araSayfa=true; mnuSayfa=false; ciz();
+  setTimeout(()=>{ const q=$('#q'); if(q) q.focus(); },30);
 }
+function araListe(s){
+  s=(s||'').trim().toLocaleLowerCase('tr');
+  let l=s?db.urunler.filter(u=>u.ad.toLocaleLowerCase('tr').includes(s)||u.kod===s):db.urunler.slice();
+  return l.sort((a,b)=>{
+    const ap=s&&a.ad.toLocaleLowerCase('tr').startsWith(s)?0:1, bp=s&&b.ad.toLocaleLowerCase('tr').startsWith(s)?0:1;
+    return ap-bp || a.ad.localeCompare(b.ad,'tr');
+  });
+}
+function araSonucHtml(s){
+  return araListe(s).map(u=>`<button class="urun" data-a="urun-ekle" data-v="${esc(u.kod)}"><span>${esc(u.ad)} <span class="kucuk">kod ${esc(u.kod)}</span></span><b>${TL(u.fiyat)}</b></button>`).join('')||'<p class="bos">Bulunamadı</p>';
+}
+function araSayfaHtml(){
+  return `<h3 style="margin:10px 0 6px">Masa ${esc(acik)} · Ürün ara</h3><div class="arama"><input id="q" placeholder="Ürün adı veya kod" autocomplete="off"><button data-a="ara-temizle" title="Temizle">×</button></div><div id="sonuc" style="margin-top:8px">${araSonucHtml('')}</div>`;
+}
+document.addEventListener('input',e=>{ if(e.target.id==='q'&&araSayfa){ const o=$('#sonuc'); if(o) o.innerHTML=araSonucHtml(e.target.value); } });
 function kalemDuz(kod){
   const k=kalem(kod); if(!k) return;
   if(k.gon){ alert('Gönderilmiş üründe not değiştirilemez'); return; }
@@ -643,6 +655,7 @@ function mnuCalistir(v){
   ciz();
 }
 function geri(){
+  if(araSayfa){ araSayfa=false; ciz(); return; }
   if(mnuSayfa){ mnuSayfa=false; ciz(); return; }
   if(U.admin){ cikis(); return; }
   if(acik){ masadanCik(); return; }
@@ -851,7 +864,8 @@ function eylem(a,v,el){
     case 'masa-ac': masaAc(v); return;
     case 'kat-ac': kat=v; ciz(); return;
     case 'kat-geri': kat=null; ciz(); return;
-    case 'urun-ekle': urunEkle(v); return;
+    case 'urun-ekle': araSayfa=false; urunEkle(v); return;
+    case 'ara-temizle': { const q=$('#q'); if(q){ q.value=''; q.focus(); } const o=$('#sonuc'); if(o) o.innerHTML=araSonucHtml(''); return; }
     case 'kod-ekle': kodEkle(); return;
     case 'ara-ac': araAc(); return;
     case 'kal-arti': { const k=kalem(v); if(k){ if(k.gon&&k.adet===k.gon){ alert('Gönderilmiş ürün, ürün kodu ile artırılır'); return; } k.adet++; kaydet(); ciz(); } return; }
